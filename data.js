@@ -315,22 +315,125 @@ window.SPEAK_DATA = {
   ],
 
   quickDict: {
+    // Words from Video 1 (Julian Treasure)
+    voice: { meaning: 'suara (manusia)', ipa: '/vɔɪs/', desc: 'Bunyi v bergetar di bibir bawah (bukan fois/pois).', ex: 'The human voice is powerful.', exId: 'Suara manusia itu kuat.' },
+    instrument: { meaning: 'instrumen / alat musik', ipa: '/ˈɪnstrəmənt/', desc: 'Tekanan di awal: IN-stru-ment; -t akhir tipis.', ex: 'It\'s the instrument we all play.', exId: 'Ini instrumen yang kita semua mainkan.' },
+    powerful: { meaning: 'sangat kuat / berpengaruh', ipa: '/ˈpaʊərfəl/', desc: 'r Amerika halus menggulung.', ex: 'It\'s the most powerful sound in the world.', exId: 'Ini suara paling kuat di dunia.' },
+    sound: { meaning: 'bunyi / suara', ipa: '/saʊnd/', desc: 'Akhiran -d ringan tapi jangan hilang (saund, bukan saun).', ex: 'That sounds good to me.', exId: 'Kedengarannya bagus buatku.' },
+    probably: { meaning: 'mungkin / kemungkinan besar', ipa: '/ˈprɑːbəbli/', desc: 'b ringan, bukan b berat medhok.', ex: 'It\'s probably crowded right now.', exId: 'Mungkin lagi ramai sekarang.' },
+    experience: { meaning: 'pengalaman', ipa: '/ɪkˈspɪriəns/', desc: 'Akhiran -s jelas (ik-spi-ri-ens).', ex: 'Many people have this experience.', exId: 'Banyak orang punya pengalaman ini.' },
+    speak: { meaning: 'berbicara', ipa: '/spiːk/', desc: 'Vokal i panjang (spiik), akhiran -k tipis.', ex: 'How can we speak clearly?', exId: 'Bagaimana kita bisa bicara dengan jelas?' },
+    listen: { meaning: 'mendengarkan', ipa: '/ˈlɪsən/', desc: 'Huruf t TIDAK dibaca (lisen). Wajib pakai to jika ada objek.', ex: 'People don\'t listen to them.', exId: 'Orang-orang tidak mendengarkan mereka.' },
+    change: { meaning: 'perubahan / mengubah', ipa: '/tʃeɪndʒ/', desc: 'e meluncur /eɪ/ (cheinj), bukan chenj datar.', ex: 'We can make change in the world.', exId: 'Kita bisa membuat perubahan di dunia.' },
+    suggest: { meaning: 'menyarankan', ipa: '/səɡˈdʒest/', desc: 'g tipis, akhiran -st jelas.', ex: 'I\'d like to suggest a few habits.', exId: 'Aku mau menyarankan beberapa kebiasaan.' },
+    habits: { meaning: 'kebiasaan-kebiasaan', ipa: '/ˈhæbɪts/', desc: 'b ringan, akhiran -ts jelas.', ex: 'We have some habits we need to change.', exId: 'Kita punya beberapa kebiasaan yang perlu diubah.' },
+    move: { meaning: 'bergerak / pindah / menjauh', ipa: '/muːv/', desc: 'Akhiran v bergetar di bibir bawah (bukan muf/mup).', ex: 'We need to move away from bad habits.', exId: 'Kita perlu menjauh dari kebiasaan buruk.' },
+    // Words from Video 2 (Zootopia)
+    fastest: { meaning: 'paling cepat', ipa: '/ˈfæstɪst/', desc: 'f jelas bukan p; akhiran -st tipis.', ex: 'Flash is the fastest guy in there.', exId: 'Flash itu orang tercepat di sana.' },
+    done: { meaning: 'selesai / beres', ipa: '/dʌn/', desc: 'd ringan (bukan d berat medhok).', ex: 'If you need something done, he\'s on it.', exId: 'Kalau butuh sesuatu beres, dia langsung kerjain.' },
+    hope: { meaning: 'berharap', ipa: '/hoʊp/', desc: 'o meluncur /oʊ/ (houp), bukan hop datar.', ex: 'I hope so!', exId: 'Semoga ya!' },
+    fighting: { meaning: 'melawan / berjuang', ipa: '/ˈfaɪɾɪŋ/', desc: 'f jelas bukan p; t di tengah lunak mirip d tipis.', ex: 'We are really fighting the clock.', exId: 'Kita beneran dikejar waktu.' },
+    clock: { meaning: 'jam (dinding/waktu)', ipa: '/klɑːk/', desc: 'Akhiran -k tipis.', ex: 'Every minute counts when you fight the clock.', exId: 'Setiap menit berharga saat dikejar waktu.' },
+    counts: { meaning: 'berharga / dihitung', ipa: '/kaʊnts/', desc: 'Akhiran -ts jelas.', ex: 'Every minute counts.', exId: 'Setiap menit berharga.' },
+    sloths: { meaning: 'kungkang (jamak)', ipa: '/slɔːθs/', desc: 'th lidah dijepit tipis lalu sambung s.', ex: 'Wait, they\'re all sloths?', exId: 'Tunggu, mereka semua kungkang?' },
+    quick: { meaning: 'cepat', ipa: '/kwɪk/', desc: 'i pendek rileks, -k tipis.', ex: 'You said this was going to be quick!', exId: 'Katamu ini bakal cepat!' },
+    thought: { meaning: 'mengira / berpikir (past)', ipa: '/θɔːt/', desc: 'th (/θ/) lidah dijepit tipis tiup angin, bukan tot.', ex: 'I thought anyone could be anything.', exId: 'Kukira siapa pun bisa jadi apa pun.' },
+    anyone: { meaning: 'siapa pun', ipa: '/ˈeniwʌn/', desc: 'Dibaca mengalir: e-ni-wan.', ex: 'Anyone can learn English.', exId: 'Siapa pun bisa belajar bahasa Inggris.' },
+    buddy: { meaning: 'sobat / teman akrab', ipa: '/ˈbʌdi/', desc: 'b & d ringan ala Amerika.', ex: 'Buddy, it\'s nice to see you.', exId: 'Sobat, senang ketemu kamu.' },
+    // Words from Video 3 (Tim Urban)
+    college: { meaning: 'kuliah / perguruan tinggi', ipa: '/ˈkɑːlɪdʒ/', desc: 'Akhiran -ge bunyi j lembut (ka-lij).', ex: 'In college, I had to write a lot of papers.', exId: 'Waktu kuliah, aku harus nulis banyak makalah.' },
+    major: { meaning: 'jurusan kuliah', ipa: '/ˈmeɪdʒər/', desc: 'a meluncur /eɪ/ (mei-jer).', ex: 'I was a government major.', exId: 'Aku jurusan pemerintahan.' },
+    write: { meaning: 'menulis', ipa: '/raɪt/', desc: 'Huruf w TIDAK dibaca (langsung rait).', ex: 'I had to write a lot of papers.', exId: 'Aku harus nulis banyak makalah.' },
+    papers: { meaning: 'makalah / kertas', ipa: '/ˈpeɪpərz/', desc: 'a meluncur /eɪ/, akhiran z.', ex: 'Normal students write papers early.', exId: 'Mahasiswa normal nulis makalah lebih awal.' },
+    spread: { meaning: 'membagi / menyebarkan', ipa: '/spred/', desc: 'd di akhir ringan tapi jelas.', ex: 'They spread the work out slowly.', exId: 'Mereka membagi kerjanya pelan-pelan.' },
+    started: { meaning: 'mulai / dimulai', ipa: '/ˈstɑːrɾɪd/', desc: 't di tengah lunak mirip d tipis (star-did).', ex: 'You get started a little slowly.', exId: 'Kamu mulai agak pelan.' },
+    slowly: { meaning: 'pelan-pelan', ipa: '/ˈsloʊli/', desc: 'o meluncur /oʊ/ (slou-li).', ex: 'Try speaking a little slowly.', exId: 'Coba bicara agak pelan.' },
+    enough: { meaning: 'cukup', ipa: '/ɪˈnʌf/', desc: 'gh di akhir dibaca f! (inaf, bukan inoug).', ex: 'You get enough done in the first week.', exId: 'Cukup banyak yang selesai di minggu pertama.' },
+    civil: { meaning: 'terkendali / sopan', ipa: '/ˈsɪvəl/', desc: 'v bergetar di bibir bawah (si-vel).', ex: 'Everything stays civil.', exId: 'Semuanya tetap terkendali.' },
+    // Words from Video 4, 5, 6
+    offering: { meaning: 'menawarkan', ipa: '/ˈɔːfərɪŋ/', desc: 'f jelas bukan p.', ex: 'I want to start by offering you a tip.', exId: 'Aku mau mulai dengan nawarin kamu tips.' },
+    requires: { meaning: 'membutuhkan / mensyaratkan', ipa: '/rɪˈkwaɪərz/', desc: 'r Amerika halus, akhiran z.', ex: 'All it requires is two minutes.', exId: 'Yang dibutuhkan cuma dua menit.' },
+    posture: { meaning: 'postur tubuh', ipa: '/ˈpɑːstʃər/', desc: 'tu dibaca ch (pos-cher).', ex: 'Change your posture for two minutes.', exId: 'Ubah postur tubuhmu selama dua menit.' },
+    audit: { meaning: 'mengecek / memeriksa', ipa: '/ˈɔːdɪt/', desc: 'd ringan, t akhir tipis.', ex: 'Do a little audit of your body.', exId: 'Cek posisi tubuhmu sebentar.' },
+    playing: { meaning: 'sedang bermain', ipa: '/ˈpleɪɪŋ/', desc: 'ay meluncur /eɪ/ (plei-ing).', ex: 'We were playing on top of a bed.', exId: 'Kami lagi main di atas kasur.' },
+    older: { meaning: 'lebih tua', ipa: '/ˈoʊldər/', desc: 'o meluncur /oʊ/, d ringan.', ex: 'I\'m two years older than her.', exId: 'Aku dua tahun lebih tua dari dia.' },
+    planner: { meaning: 'perencana / penyelenggara', ipa: '/ˈplænər/', desc: 'a agak lebar antara a-e.', ex: 'An event planner called me.', exId: 'Penyelenggara acara meneleponku.' },
+    struggling: { meaning: 'kesulitan / kewalahan', ipa: '/ˈstrʌɡlɪŋ/', desc: 'g ringan, r Amerika halus.', ex: 'I\'m really struggling with grammar.', exId: 'Aku beneran kesulitan sama grammar.' },
+    // Core Everyday & Chat Words
     awkward: { meaning: 'canggung', ipa: '/ˈɔːkwərd/', desc: 'Situasi yang membuatmu merasa tidak nyaman.', ex: 'Well, this is awkward.', exId: 'Wah, suasananya canggung.' },
     honest: { meaning: 'jujur', ipa: '/ˈɑːnɪst/', desc: 'Huruf h tidak dibaca (onist). Sering dipakai: to be honest.', ex: 'To be honest, I\'m still upset.', exId: 'Jujur aja, aku masih kesal.' },
     comfortable: { meaning: 'nyaman', ipa: '/ˈkʌmftərbəl/', desc: 'Baca 3 suku kata ala Amerika: kamf-ter-bel.', ex: 'I feel comfortable at home.', exId: 'Aku merasa nyaman di rumah.' },
     trying: { meaning: 'berusaha / mencoba', ipa: '/ˈtraɪɪŋ/', desc: 'Bentuk -ing dari try. Sering diikuti to + Verb 1.', ex: 'He was just trying to get me home.', exId: 'Dia hanya berusaha membawaku pulang.' },
     home: { meaning: 'rumah / pulang', ipa: '/hoʊm/', desc: 'Baca meluncur /hoʊm/ (houm). Langsung get home / go home tanpa to.', ex: 'I\'m on my way home.', exId: 'Aku lagi di jalan pulang.' },
-    listen: { meaning: 'mendengarkan', ipa: '/ˈlɪsən/', desc: 'Huruf t TIDAK dibaca (lisen).', ex: 'I didn\'t want to listen.', exId: 'Aku nggak mau mendengarkan.' },
     important: { meaning: 'penting', ipa: '/ɪmˈpɔːrtənt/', desc: 'Sering dipakai untuk menekankan prioritas.', ex: 'Nothing is more important than family.', exId: 'Tidak ada yang lebih penting dari keluarga.' },
     crowded: { meaning: 'ramai / penuh', ipa: '/ˈkraʊdɪd/', desc: 'Untuk tempat yang penuh orang. Huruf d ringan.', ex: 'It\'s always crowded outside.', exId: 'Di luar selalu ramai.' },
     noisy: { meaning: 'berisik', ipa: '/ˈnɔɪzi/', desc: 's di tengah berbunyi z (noizi).', ex: 'It\'s too noisy outside.', exId: 'Di luar terlalu berisik.' },
+    quiet: { meaning: 'sepi / tenang', ipa: '/ˈkwaɪət/', desc: 'Dua suku kata: kwai-ət.', ex: 'It\'s already quiet at home.', exId: 'Di rumah sudah sepi.' },
     depends: { meaning: 'tergantung', ipa: '/dɪˈpendz/', desc: 'Jangan lupa akhiran -s (/z/): it depends.', ex: 'It depends on the weather.', exId: 'Tergantung cuacanya.' },
     messy: { meaning: 'berantakan', ipa: '/ˈmesi/', desc: 'Untuk kamar, meja, atau penampilan.', ex: 'My room is a bit messy.', exId: 'Kamarku agak berantakan.' },
     usually: { meaning: 'biasanya', ipa: '/ˈjuːʒuəli/', desc: 'Kebiasaan rutin (beda dari always = selalu).', ex: 'I usually wake up early.', exId: 'Aku biasanya bangun pagi.' },
     waiting: { meaning: 'menunggu', ipa: '/ˈweɪɾɪŋ/', desc: 'Wajib pakai I\'m di depan dan for jika ada objek.', ex: 'I\'m waiting for my friend.', exId: 'Aku lagi nunggu temanku.' },
     grab: { meaning: 'ambil / beli cepat', ipa: '/ɡræb/', desc: 'Sangat natural ala native untuk beli kopi/makanan cepat.', ex: 'I want to grab some coffee.', exId: 'Aku mau beli kopi bentar.' },
-    charge: { meaning: 'mengecas', ipa: '/tʃɑːrdʒ/', desc: 'Selalu sebut perangkatnya: charge my phone.', ex: 'I need to charge my phone.', exId: 'Aku perlu ngecas HP-ku.' }
+    charge: { meaning: 'mengecas', ipa: '/tʃɑːrdʒ/', desc: 'Selalu sebut perangkatnya: charge my phone.', ex: 'I need to charge my phone.', exId: 'Aku perlu ngecas HP-ku.' },
+    spend: { meaning: 'menghabiskan (uang/waktu)', ipa: '/spend/', desc: 'Akhiran -d ringan tapi jelas. Pakai on untuk benda.', ex: 'I don\'t want to spend too much money on food.', exId: 'Aku nggak mau habis banyak uang buat makan.' },
+    broken: { meaning: 'rusak / patah', ipa: '/ˈbroʊkən/', desc: 'b ringan, o meluncur /oʊ/.', ex: 'My phone is almost broken.', exId: 'HP-ku hampir rusak.' },
+    upset: { meaning: 'kesal / kecewa', ipa: '/ʌpˈset/', desc: 'Tekanan di suku kata kedua: ap-SET.', ex: 'I\'m a bit upset right now.', exId: 'Aku agak kesal sekarang.' },
+    expensive: { meaning: 'mahal', ipa: '/ɪkˈspensɪv/', desc: 'Akhiran v bergetar (bukan ekspensip).', ex: 'The food nearby is too expensive.', exId: 'Makanan di dekat sini terlalu mahal.' },
+    greasy: { meaning: 'berminyak', ipa: '/ˈɡriːsi/', desc: 'g ringan, ejaan pakai s (greasy).', ex: 'This food is really greasy.', exId: 'Makanan ini berminyak banget.' },
+    salty: { meaning: 'asin', ipa: '/ˈsɔːlti/', desc: 'a bulat seperti o (solti).', ex: 'The soup is too salty.', exId: 'Supnya terlalu asin.' },
+    order: { meaning: 'memesan', ipa: '/ˈɔːrdər/', desc: 'd ringan, langsung order food (tanpa a/for).', ex: 'Do you usually order food?', exId: 'Kamu biasanya pesan makanan?' },
+    nearby: { meaning: 'di dekat sini', ipa: '/ˌnɪrˈbaɪ/', desc: 'b ringan, taruh di akhir kalimat tanpa at.', ex: 'There is a good cafe nearby.', exId: 'Ada kafe bagus di dekat sini.' },
+    fixing: { meaning: 'sedang memperbaiki', ipa: '/ˈfɪksɪŋ/', desc: 'f jelas bukan p; -ks- jelas.', ex: 'I\'m fixing a bike right now.', exId: 'Aku lagi benerin sepeda sekarang.' },
+    hungry: { meaning: 'lapar', ipa: '/ˈhʌŋɡri/', desc: 'Wajib pakai am/is/are: I\'m hungry.', ex: 'Are you hungry right now?', exId: 'Kamu lapar sekarang?' },
+    fresh: { meaning: 'segar', ipa: '/freʃ/', desc: 'f jelas, akhiran sh lembut.', ex: 'I want something fresh.', exId: 'Aku mau sesuatu yang segar.' },
+    cheaper: { meaning: 'lebih murah', ipa: '/ˈtʃiːpər/', desc: 'i panjang (chiper), r halus.', ex: 'Cooking at home is cheaper.', exId: 'Masak di rumah lebih murah.' },
+    recommend: { meaning: 'merekomendasikan', ipa: '/ˌrekəˈmend/', desc: 'd akhir ringan tapi tetap ada.', ex: 'I recommend ordering something simple.', exId: 'Aku sarankan pesan sesuatu yang simpel.' },
+    glad: { meaning: 'senang / lega', ipa: '/ɡlæd/', desc: 'g & d ringan.', ex: 'I\'m glad you said hello.', exId: 'Aku senang kamu menyapa.' },
+    worries: { meaning: 'khawatir (no worries = santai)', ipa: '/ˈwɜːriz/', desc: 'Akhiran -s bunyi z (woriz).', ex: 'No worries, it\'s not a big deal.', exId: 'Santai aja, bukan masalah besar.' }
   },
+
+  grammarDetectorRules: [
+    {
+      id: 'g-ing',
+      pattern: /\b(am|'m|is|are|was|were)\s+[a-z]+ing\b/i,
+      title: 'Kotak 2: Lagi Dilakukan (am/is/are + Verb-ing)',
+      rule: 'Subject + am / is / are + Verb-ing',
+      note: 'Jangan pernah buang am/is/are sebelum -ing! (Salah: I waiting → Bener: I\'m waiting).',
+      example: 'I\'m really struggling right now. / We are fighting the clock.'
+    },
+    {
+      id: 'g-its',
+      pattern: /\b(it's|it is)\s+/i,
+      title: 'Trik Kondisi & Fakta dengan "It\'s"',
+      rule: 'It\'s + (Adverb) + Adjective / Noun',
+      note: 'Untuk kondisi tempat, cuaca, atau komentar cepat, selalu mulai dengan It\'s (jangan kosong subjeknya).',
+      example: 'It\'s nice to see you. / It\'s the most powerful sound.'
+    },
+    {
+      id: 'g-need-want',
+      pattern: /\b(need to|want to|had to|going to|like to)\b/i,
+      title: 'Kotak 1: Keinginan & Keharusan (+ to + Verb 1)',
+      rule: 'Subject + want to / need to / had to + Verb 1 murni',
+      note: 'Setelah "to", kata kerja SELALU Verb 1 murni (tanpa -ing dan tanpa -s).',
+      example: 'I want to start early. / I had to write a lot of papers.'
+    },
+    {
+      id: 'g-past',
+      pattern: /\b(was|were|had|said|thought|called|didn't)\b/i,
+      title: 'Cerita Kejadian Lampau (Past Tense)',
+      rule: 'Subject + was/were (sifat) ATAU Verb 2 (aksi lampau)',
+      note: 'Kalau kejadiannya sudah lewat (tadi/kemarin/dulu), am/is jadi was, are jadi were, dan aksi pakai Verb 2 (said, thought, had).',
+      example: 'I was a government major. / You said this was going to be quick!'
+    },
+    {
+      id: 'g-be-adj',
+      pattern: /\b(am|is|are|'m|'s|'re)\s+(really|too|very|a bit|still|already)?\s*(crowded|noisy|quiet|messy|broken|upset|expensive|greasy|salty|awkward|comfortable|hungry|quick|fast|powerful|older)\b/i,
+      title: 'Kotak 2: Kata Sifat Wajib Pakai am / is / are',
+      rule: 'Subject + am / is / are + (Adverb) + Adjective',
+      note: 'Kata sifat tidak bisa berdiri sendiri tanpa lem am/is/are.',
+      example: 'The food is too expensive. / I\'m a bit upset.'
+    }
+  ],
 
   personas: [
     {
