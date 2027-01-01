@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SpeakDaily — Belajar Bahasa Inggris</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Top Bar (hidden on Profil tab) -->
+    <header class="top-bar" id="topBar">
+      <div class="streak-pill" id="streakPill" title="Streak harian">
+        <span class="streak-icon">🔥</span>
+        <span id="streakCount">1</span>
+      </div>
+
+      <button class="accent-pill" id="openGrammarCheatBtn" type="button">
+        <span class="pill-arrow">⚡</span>
+        <span>Rumus 2 Kotak</span>
+      </button>
+
+      <div class="goal-pill" id="goalPill">
+        <div class="goal-text">
+          <span class="goal-label">TARGET HARIAN</span>
+          <span class="goal-value"><span id="minutesDone">0</span> / <span id="minutesGoal">10</span> menit</span>
+        </div>
+        <svg class="goal-ring" viewBox="0 0 36 36">
+          <circle class="ring-bg" cx="18" cy="18" r="14" />
+          <circle class="ring-fg" id="goalRingFg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="87.96" />
+          <circle class="ring-dot" cx="18" cy="4" r="2.2" />
+        </svg>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content" id="mainContent">
+      <!-- ==================== TAB 1: PELAJARAN ==================== -->
+      <section class="tab-view active" id="tab-pelajaran">
+        <!-- Day Progress Strip -->
+        <div class="day-strip" id="dayStrip"></div>
+
+        <!-- Fox Mascot Tip Bubble -->
+        <div class="mascot-row">
+          <div class="mascot-avatar" aria-hidden="true">🦊</div>
+          <div class="mascot-bubble" id="mascotTip">
+            Hari ini: cek 2 Kotak — wajib pasang <b>I'm / is / It's</b> sebelum kata sifat &amp; <b>-ing</b>.
+          </div>
+        </div>
+
+        <!-- Vertical Learning Path -->
+        <div class="lesson-path">
+          <!-- Node 1: Hero Vocab & Rumus -->
+          <div class="path-item">
+            <div class="path-rail">
+              <div class="rail-node active-orange">▶</div>
+              <div class="rail-line"></div>
+            </div>
+            <div class="hero-card" id="heroLessonCard">
+              <div class="hero-badge" id="heroDuration">4 mnt</div>
+              <div class="hero-art">
+                <div class="hero-art-title">Daily English Practice</div>
+                <div class="hero-art-sub" id="heroArtSub">Vocab + Rumus + Anti-Medhok</div>
+              </div>
+              <div class="hero-overlay">
+                <div class="hero-kicker">🎧 Sesi Pagi · Vocab &amp; Rumus</div>
+                <h2 class="hero-title" id="heroTitle">14 Verb Sehari-hari</h2>
+                <button class="btn-primary-orange" id="startMorningBtn" type="button">
+                  <span>▶</span> Mulai
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Node 2: Pengucapan / Shadowing -->
+          <div class="path-item">
+            <div class="path-rail">
+              <div class="rail-node ring-blue" id="nodeSpeech"></div>
+              <div class="rail-line"></div>
+            </div>
+            <button class="lesson-card card-blue" id="startSpeechBtn" type="button">
+              <div class="card-tag">🌤️ Warm-up</div>
+              <div class="card-icon-circle blue-circle">🎙️</div>
+              <div class="card-meta">
+                <span class="card-kicker">PENGUCAPAN · 3 MNT</span>
+                <span class="card-title" id="speechCardTitle">Shadowing &amp; Anti-Medhok</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Node 3: Latihan Terjemah -->
+          <div class="path-item">
+            <div class="path-rail">
+              <div class="rail-node ring-purple" id="nodeTranslate"></div>
+            </div>
+            <button class="lesson-card card-purple" id="startTranslateBtn" type="button">
+              <div class="card-icon-circle purple-circle">💬</div>
+              <div class="card-meta">
+                <span class="card-kicker">LATIHAN TERJEMAH · 5 MNT</span>
+                <span class="card-title" id="translateCardTitle">Paragraf 7 Kalimat + Koreksi</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Unit Switcher -->
+        <button class="unit-pill-bar" id="unitSwitcherBtn" type="button">
+          <span class="unit-left">
+            <span class="unit-icon">💬</span>
+            <span>Obrolan sehari-hari <span class="muted">/ <span id="unitLabel">Hari 6</span></span></span>
+          </span>
+          <span class="chevron">›</span>
+        </button>
+      </section>
+
+      <!-- ==================== TAB 2: VIDEO ==================== -->
+      <section class="tab-view" id="tab-video">
+        <div class="category-chips" id="videoCategoryChips"></div>
+
+        <!-- Continue Watching -->
+        <div class="section-block" id="continueWatchingBlock">
+          <div class="section-header">
+            <h3>🕒 Lanjutkan menonton</h3>
+            <button class="link-btn" id="addCustomVideoBtn" type="button">+ Tambah URL</button>
+          </div>
+          <div id="continueWatchingCard"></div>
+        </div>
+
+        <!-- Dynamic Video Sections -->
+        <div id="videoSectionsContainer"></div>
+
+        <!-- Floating Search Button -->
+        <button class="fab-search" id="videoSearchFab" type="button" aria-label="Cari video">🔍</button>
+      </section>
+
+      <!-- ==================== TAB 3: CHAT ==================== -->
+      <section class="tab-view" id="tab-chat">
+        <!-- Recent Chat Item -->
+        <div class="recent-chat-card" id="recentChatCard"></div>
+
+        <h2 class="section-title-lg">Kenalan sama orang baru</h2>
+        <div class="persona-grid" id="personaGrid"></div>
+      </section>
+
+      <!-- ==================== TAB 4: KOSAKATA ==================== -->
+      <section class="tab-view" id="tab-kosakata">
+        <!-- Progress Card -->
+        <div class="dark-card">
+          <h3 class="card-center-title">Kemajuan</h3>
+          <div class="progress-bars-grid" id="vocabProgressGrid"></div>
+        </div>
+
+        <!-- Daily Challenges -->
+        <div class="dark-card">
+          <h3 class="card-center-title">Tantangan Harian</h3>
+          <div class="challenge-row">
+            <button class="challenge-item" id="challengeSwipeBtn" type="button">
+              <div class="challenge-circle">🃏</div>
+              <span class="challenge-label">Geser</span>
+            </button>
+            <button class="challenge-item" id="challengeSpeakBtn" type="button">
+              <div class="challenge-circle">🎙️</div>
+              <span class="challenge-label">Bicara</span>
+            </button>
+            <button class="challenge-item" id="challengeSprintBtn" type="button">
+              <div class="challenge-circle active-sprint">🏃</div>
+              <span class="challenge-label active-label">Lari</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collections -->
+        <div class="section-header">
+          <h3>Koleksi</h3>
+          <button class="link-btn" id="addCustomWordBtn" type="button">+ Kata Baru</button>
+        </div>
+        <div class="collection-grid" id="collectionGrid"></div>
+      </section>
+
+      <!-- ==================== TAB 5: PROFIL ==================== -->
+      <section class="tab-view" id="tab-profil">
+        <div class="profile-header">
+          <div class="profile-left">
+            <div class="profile-avatar">👤</div>
+            <div>
+              <h2 class="profile-name" id="profileName">Kamu</h2>
+              <p class="profile-since">Sejak Desember 2026</p>
+            </div>
+          </div>
+          <button class="icon-gear-btn" id="openSettingsBtn" type="button" aria-label="Pengaturan">⚙️</button>
+        </div>
+
+        <div class="dark-card list-card">
+          <div class="list-row">
+            <span class="muted">Bahasa saya</span>
+            <span>🇮🇩 Indonesian</span>
+          </div>
+          <div class="list-divider"></div>
+          <div class="list-row" id="levelRowBtn" role="button" tabindex="0">
+            <span class="muted">Level</span>
+            <span><span class="level-badge" id="profileLevelBadge">A2</span> <span id="profileLevelText">Dasar–Menengah</span></span>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>Minggu ini</h3>
+          <span class="muted" id="weeklyCountText">2 dari 7 hari</span>
+        </div>
+        <div class="dark-card">
+          <div class="week-days-row" id="weekDaysRow"></div>
+        </div>
+
+        <div class="dark-card list-card">
+          <div class="list-kicker">PROGRES BELAJAR · RINGKASAN</div>
+          <div class="list-row">
+            <span>Total kosakata dipelajari</span>
+            <strong id="statTotalWords">69 kata</strong>
+          </div>
+          <div class="list-row">
+            <span>Kosakata sudah hafal</span>
+            <strong id="statMasteredWords">0 kata</strong>
+          </div>
+          <div class="list-row">
+            <span>Sesi terjemah selesai</span>
+            <strong id="statSessionsDone">0 sesi</strong>
+          </div>
+        </div>
+
+        <button class="pro-banner-btn" id="openAiConfigBtn" type="button">
+          <span class="pro-crown">✨</span>
+          <span class="pro-text">
+            <strong>Mode AI Chat (Opsional)</strong>
+            <small id="aiModeStatus">Gratis bawaan aktif · Ketuk untuk atur Gemini API</small>
+          </span>
+          <span class="chevron">›</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Floating Glassmorphic Bottom Nav -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama">
+      <button class="nav-btn active" data-tab="pelajaran" type="button">
+        <span class="nav-icon">🎓</span>
+        <span class="nav-label">Pelajaran</span>
+      </button>
+      <button class="nav-btn" data-tab="video" type="button">
+        <span class="nav-icon">🎬</span>
+        <span class="nav-label">Video</span>
+      </button>
+      <button class="nav-btn" data-tab="chat" type="button">
+        <span class="nav-icon">💬</span>
+        <span class="nav-label">Chat</span>
+      </button>
+      <button class="nav-btn" data-tab="kosakata" type="button">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">Kosakata</span>
+      </button>
+      <button class="nav-btn" data-tab="profil" type="button">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Profil</span>
+      </button>
+    </nav>
+
+    <!-- Fullscreen Sheet / Modal Container -->
+    <div class="modal-backdrop hidden" id="modalBackdrop">
+      <div class="modal-sheet" id="modalSheet">
+        <div class="modal-header">
+          <button class="modal-close" id="modalCloseBtn" type="button">✕</button>
+          <h3 class="modal-title" id="modalTitle">Latihan</h3>
+          <div class="modal-right" id="modalRight"></div>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast"></div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
