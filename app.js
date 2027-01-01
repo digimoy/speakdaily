@@ -12,6 +12,7 @@
     masteredWords: ['wake up', 'brush (my teeth)', 'take (a shower)', 'messy', 'crowded', 'right now'],
     customWords: [],
     customVideos: [],
+    dynamicDays: [],
     lastVideoId: 'v1',
     videoCategory: 'Semua',
     videoSearch: '',
@@ -147,16 +148,214 @@
     return rec;
   }
 
+  function getAllDays() {
+    return [...(state.dynamicDays || []), ...DATA.days];
+  }
+
   function getAllVocab() {
     const list = [];
-    DATA.days.forEach((d) => d.vocab.forEach((v) => list.push({ ...v, source: d.label })));
+    getAllDays().forEach((d) => d.vocab.forEach((v) => list.push({ ...v, source: d.label })));
     DATA.extraCollections.forEach((c) => c.words.forEach((v) => list.push({ ...v, source: c.title })));
     state.customWords.forEach((v) => list.push({ ...v, source: 'Kata Sendiri' }));
     return list;
   }
 
   function getActiveDay() {
-    return DATA.days.find((d) => d.id === state.activeDayId) || DATA.days[DATA.days.length - 1];
+    const days = getAllDays();
+    return days.find((d) => d.id === state.activeDayId) || days[0];
+  }
+
+  // Automatic phonetic anti-medhok analyzer for ANY English word
+  function getPhoneticCorrection(rawWord) {
+    const w = rawWord.toLowerCase().replace(/[^a-z']/g, '');
+    const dict = DATA.quickDict[w];
+    const vocabHit = getAllVocab().find((v) => v.word.toLowerCase().split(/[\s(]/)[0] === w);
+    if (dict) return { word: rawWord, ipa: dict.ipa || '', tip: dict.desc, meaning: dict.meaning };
+    if (vocabHit) return { word: rawWord, ipa: vocabHit.ipa || '', tip: vocabHit.tip || vocabHit.usage, meaning: vocabHit.meaning };
+
+    const tips = [];
+    if (/th/.test(w)) tips.push('Bunyi "th": lidah dijepit tipis di antara gigi atas-bawah (jangan jadi t/d keras).');
+    if (/v/.test(w)) tips.push('Bunyi "v": bibir bawah tempel gigi atas sambil bergetar (bukan f/p).');
+    if (/f|ph/.test(w)) tips.push('Bunyi "f": hembusan tipis gigi atas ke bibir bawah (bukan p).');
+    if (/^[bdg]/.test(w)) tips.push('Huruf awal b/d/g ringan ala Amerika (kurangi tekanan berat medhok).');
+    if (/(st|nd|ks|ts|ed|t|d|k|s)$/.test(w)) tips.push('Konsonan akhir jangan hilang/tertelan—ucapkan tipis sampai tuntas.');
+    if (!tips.length) tips.push('Dengar tombol 🔊 di samping lalu tirukan ritme & vokal Amerikanya.');
+    return { word: rawWord, ipa: '', tip: tips.join(' '), meaning: '' };
+  }
+
+  // Extract all meaningful words from any Video transcript or Chat messages
+  const STOP_WORDS = new Set([
+    'the','a','an','and','or','but','if','in','on','at','to','for','of','is','am','are','was','were',
+    'be','been','being','i','you','he','she','it','we','they','me','him','her','us','them','my','your',
+    'his','our','their','this','that','these','those','do','does','did','have','has','had','so','just',
+    'all','not','no','yes','can','will','would','could','should','about','what','when','where','who','how',
+    'why','with','from','as','by','of','up','out','into','too','very','really','more','than','then','now',
+    'there','here','its','im','dont','cant','didnt','wasnt','youre','theyre','hes','shes','thats','ive','id','ill',
+    'one','two','some','any','much','many','like','get','got','go','going','make','say','said','see','know','want','need'
+  ]);
+
+  function extractVocabCandidates(lines) {
+    const map = new Map();
+    lines.forEach((line) => {
+      const en = line.en || line.text || '';
+      const id = line.id || line.idText || '';
+      const tokens = en.split(/\s+/);
+      tokens.forEach((raw) => {
+        const clean = raw.toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
+        if (!clean || clean.length < 3) return;
+        const noApos = clean.replace(/'/g, '');
+        if (STOP_WORDS.has(noApos)) return;
+        if (map.has(clean)) return;
+
+        const dict = DATA.quickDict[clean];
+        const existing = getAllVocab().find((v) => v.word.toLowerCase().replace(/[^a-z\s]/g, '').split(' ')[0] === clean);
+        const phon = getPhoneticCorrection(clean);
+        map.set(clean, {
+          word: existing ? existing.word : clean,
+          speak: existing ? existing.speak : clean,
+          meaning: dict?.meaning || existing?.meaning || '(pilih untuk hafalan — ketuk suara US)',
+          ipa: dict?.ipa || existing?.ipa || '',
+          tip: dict?.desc || existing?.tip || phon.tip,
+          usage: dict ? 'Dari sumber belajarmu' : (existing?.usage || 'Dari sumber belajarmu'),
+          ex: en,
+          exId: id,
+          mastered: state.masteredWords.some((m) => m.toLowerCase().includes(clean))
+        });
+      });
+    });
+    return Array.from(map.values());
+  }
+
+  function detectImportantGrammar(lines) {
+    const fullText = lines.map((l) => l.en || l.text || '').join(' ');
+    const matched = (DATA.grammarDetectorRules || []).filter((r) => r.pattern.test(fullText));
+    if (matched.length >= 2) return matched.slice(0, 2);
+    const fallback = (DATA.grammarDetectorRules || []).slice(0, 2);
+    return matched.length === 1 ? [matched[0], fallback.find((x) => x.id !== matched[0].id) || fallback[0]] : fallback;
+  }
+
+  function openVocabPicker(sourceTitle, sourceType, lines, onBack = null) {
+    const candidates = extractVocabCandidates(lines);
+    if (!candidates.length) {
+      showToast('Belum ada kosakata yang cukup untuk diekstrak.');
+      return;
+    }
+    // Pre-select up to 10 unmastered words
+    const selected = new Set(
+      candidates.filter((c) => !c.mastered).slice(0, 10).map((c) => c.word)
+    );
+    if (!selected.size) candidates.slice(0, 8).forEach((c) => selected.add(c.word));
+
+    function renderPicker() {
+      const listHtml = candidates.map((c, idx) => {
+        const isSel = selected.has(c.word);
+        return `
+          <div class="picker-item ${isSel ? 'selected' : ''}" data-pick-idx="${idx}">
+            <div class="picker-check">${isSel ? '✓' : ''}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size:15px;">${esc(c.word)}</strong>
+                <button class="btn-mini orange" data-p-speak="${esc(c.speak)}" type="button">🔊</button>
+              </div>
+              <div style="font-size:13px; color:#ff9c52; font-weight:600;">${esc(c.meaning)} ${c.ipa ? `<span class="muted" style="font-family:monospace; font-size:11.5px;">${esc(c.ipa)}</span>` : ''}</div>
+              <div class="muted" style="font-size:11.5px; margin-top:3px;">🗣️ ${esc(c.tip)}</div>
+              <div class="muted" style="font-size:11.5px; margin-top:2px; font-style:italic;">"${esc(c.ex)}"</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`Pilih Kosakata (${sourceType})`, `
+        <p class="muted" style="margin:0 0 10px; font-size:12.5px;">
+          Sumber: <b>${esc(sourceTitle)}</b><br/>
+          Centang kosakata yang mau kamu hafalin hari ini (yang udah tahu tidak usah dicentang). Nanti otomatis dibikinkan <b>Pagi (Vocab + Grammar) → Siang (Latihan) → Malam (Speaking)</b>!
+        </p>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button class="btn-mini" id="pickAllBtn" type="button">Pilih Semua (${candidates.length})</button>
+          <button class="btn-mini" id="pickNoneBtn" type="button">Kosongkan</button>
+          ${onBack ? '<button class="btn-mini" id="pickBackBtn" type="button" style="margin-left:auto;">← Kembali</button>' : ''}
+        </div>
+        <div style="padding-bottom:74px;">${listHtml}</div>
+        <div style="position:sticky; bottom:4px; background:#0e0e11; padding-top:8px;">
+          <button class="btn-primary-orange" id="buildDailyPlanBtn" type="button">✨ Jadikan Materi Hari Ini (${selected.size} kata)</button>
+        </div>
+      `, `${selected.size} dipilih`);
+
+      $('modalBody').querySelectorAll('[data-p-speak]').forEach((b) => {
+        b.addEventListener('click', (e) => { e.stopPropagation(); speakText(b.dataset.pSpeak, 'en-US', false); });
+      });
+      $('modalBody').querySelectorAll('[data-pick-idx]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const item = candidates[Number(el.dataset.pickIdx)];
+          if (selected.has(item.word)) selected.delete(item.word);
+          else selected.add(item.word);
+          renderPicker();
+        });
+      });
+      $('pickAllBtn').onclick = () => { candidates.forEach((c) => selected.add(c.word)); renderPicker(); };
+      $('pickNoneBtn').onclick = () => { selected.clear(); renderPicker(); };
+      if ($('pickBackBtn')) $('pickBackBtn').onclick = onBack;
+
+      $('buildDailyPlanBtn').onclick = () => {
+        const chosen = candidates.filter((c) => selected.has(c.word));
+        if (!chosen.length) { showToast('Pilih minimal 1 kosakata dulu ya!'); return; }
+
+        const formulas = detectImportantGrammar(lines);
+        // Build shadowing lines from source lines containing chosen words
+        const chosenSet = new Set(chosen.map((c) => c.word.toLowerCase().split(' ')[0]));
+        let relevantLines = lines.filter((l) => {
+          const txt = (l.en || l.text || '').toLowerCase();
+          return Array.from(chosenSet).some((w) => txt.includes(w));
+        });
+        if (!relevantLines.length) relevantLines = lines.slice(0, 5);
+        relevantLines = relevantLines.slice(0, 6);
+
+        const shadowing = relevantLines.map((l) => {
+          const en = l.en || l.text || '';
+          const matchedWord = chosen.find((c) => en.toLowerCase().includes(c.word.toLowerCase().split(' ')[0]));
+          return {
+            en,
+            ipa: matchedWord?.ipa ? `Fokus kata "${matchedWord.word}" ${matchedWord.ipa}` : 'Ikuti ritme & konsonan akhir ala Amerika',
+            tip: matchedWord?.tip || 'Perhatikan konsonan akhir & b/d/g ringan.'
+          };
+        });
+
+        const exercises = relevantLines.map((l) => {
+          const en = l.en || l.text || '';
+          const idPrompt = (l.id || l.idText)
+            ? (l.id || l.idText)
+            : `Susun/terjemahkan kalimat pakai kata kunci: ${chosen.filter((c) => en.toLowerCase().includes(c.word.toLowerCase().split(' ')[0])).map((c) => c.word).join(', ') || chosen[0].word}`;
+          const kws = chosen
+            .filter((c) => en.toLowerCase().includes(c.word.toLowerCase().split(' ')[0]))
+            .map((c) => c.word.split(' ')[0])
+            .slice(0, 3);
+          return { id: idPrompt, ans: en, keywords: kws };
+        });
+
+        const shortTitle = sourceTitle.length > 26 ? sourceTitle.slice(0, 26) + '…' : sourceTitle;
+        const newDayId = 'dyn-' + Date.now();
+        const newDay = {
+          id: newDayId,
+          label: `Paket ${sourceType}`,
+          type: `${chosen.length} Kata`,
+          title: shortTitle,
+          mascotTip: `Paket dari ${sourceType}: kuasai ${chosen.length} kosakata pilihanmu + ${formulas[0].title}!`,
+          formulas,
+          vocab: chosen,
+          shadowing,
+          exercises
+        };
+
+        state.dynamicDays = [newDay, ...(state.dynamicDays || [])].slice(0, 10);
+        state.activeDayId = newDayId;
+        saveState();
+        closeModal();
+        switchTab('pelajaran');
+        showToast(`Paket harian (${chosen.length} kata + grammar) siap di Pelajaran!`);
+      };
+    }
+
+    renderPicker();
   }
 
   // ==================== STRICT GRAMMAR CHECKER ====================
@@ -257,19 +456,42 @@
     const heardSet = new Set(heardText.split(/\s+/).map(cleanWord).filter(Boolean));
     const origWords = targetText.split(/\s+/);
     let hits = 0;
+    const missedWords = [];
     const spans = origWords.map((w) => {
       const cw = cleanWord(w);
       const ok = !cw || heardSet.has(cw);
       if (ok && cw) hits++;
+      if (!ok && cw && !missedWords.includes(cw)) missedWords.push(cw);
       return `<span class="${ok ? 'gw-ok' : 'gw-fix'}">${esc(w)}</span>`;
     }).join(' ');
     const total = Math.max(1, origWords.filter((w) => cleanWord(w)).length);
     const pct = Math.round((hits / total) * 100);
     const arcLen = 220;
     const offset = (arcLen * (1 - pct / 100)).toFixed(1);
+
+    const fixHtml = missedWords.length
+      ? `
+        <div class="speech-fix-list">
+          <div style="font-size:12px; font-weight:700; color:#ff9c52;">🔍 Koreksi Pengucapan (${missedWords.length} kata masih meleset):</div>
+          ${missedWords.slice(0, 5).map((mw) => {
+            const c = getPhoneticCorrection(mw);
+            return `
+              <div class="speech-fix-row">
+                <div class="speech-fix-top">
+                  <span><strong>${esc(c.word)}</strong> ${c.ipa ? `<span style="color:#ff9c52; font-family:monospace;">${esc(c.ipa)}</span>` : ''}</span>
+                  <button class="btn-mini orange" data-fix-speak="${esc(c.word)}" type="button">🔊 Latih</button>
+                </div>
+                <div class="muted">${esc(c.tip)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `
+      : `<div style="margin-top:10px; font-size:12.5px; color:#4ade80; font-weight:700;">✓ Semua kata tertangkap jelas! Bandingkan intonasimu lewat rekaman di bawah.</div>`;
+
     return `
       <div class="gauge-card">
-        <div class="muted" style="font-size:11.5px; margin-bottom:10px; text-align:left;">✨ Umpan balik pengucapan</div>
+        <div class="muted" style="font-size:11.5px; margin-bottom:10px; text-align:left;">✨ Umpan balik &amp; koreksi suara</div>
         <div class="gauge-svg-wrap">
           <svg viewBox="0 0 180 105" width="170" height="98">
             <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#2c2c34" stroke-width="12" stroke-linecap="round" />
@@ -281,10 +503,14 @@
         <div class="muted" style="font-size:12px; margin-top:10px;">Terdengar: <em>"${esc(heardText)}"</em></div>
         ${audioUrl ? `
           <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
-            <div class="muted" style="font-size:11.5px; margin-bottom:6px;">🎧 Dengar rekaman suaramu:</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="muted" style="font-size:11.5px;">🎧 Rekaman suaramu:</span>
+              <button class="btn-mini" data-fix-speak="${esc(targetText)}" type="button">🔊 Bandingkan US</button>
+            </div>
             <audio controls src="${audioUrl}" style="width:100%; height:36px;"></audio>
           </div>
         ` : ''}
+        ${fixHtml}
       </div>
     `;
   }
@@ -461,11 +687,21 @@
     `, 'Cek 10 Detik');
   });
 
+  // Delegated click for per-word pronunciation training buttons inside any modal
+  $('modalBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-fix-speak]');
+    if (btn) {
+      e.stopPropagation();
+      speakText(btn.dataset.fixSpeak, 'en-US', true);
+    }
+  });
+
   // ==================== TAB 1: PELAJARAN ====================
   function renderPelajaran() {
+    const allDays = getAllDays();
     const day = getActiveDay();
     const strip = $('dayStrip');
-    strip.innerHTML = DATA.days.map((d) => {
+    strip.innerHTML = allDays.map((d) => {
       const done = state.completed[d.id] || {};
       const pct = ((done.morning ? 1 : 0) + (done.speech ? 1 : 0) + (done.translate ? 1 : 0)) / 3 * 100;
       return `
@@ -587,15 +823,40 @@
       </div>
     `).join('');
 
-    openModal(`${day.label} — Shadowing`, `
+    const vocabChips = day.vocab.slice(0, 8).map((v) => `<span class="tag-pill">${esc(v.word)}</span>`).join(' ');
+    openModal(`${day.label} — Speaking & Shadowing`, `
       <div style="display:flex; gap:8px; margin-bottom:12px;">
         <button class="btn-primary-orange" id="playAllShadowBtn" type="button" style="flex:1; padding:10px 14px; font-size:13.5px;">▶ Putar Semua Kalimat</button>
         <button class="btn-outline" id="stopAllShadowBtn" type="button" style="padding:10px 14px; font-size:13.5px;">⏹ Stop</button>
       </div>
-      <p class="muted" style="margin-top:0; font-size:12.5px;">Dengarkan semua dulu otomatis, baru klik <b>🎙️ Coba Ucapkan</b> di kalimat yang mau kamu shadowing.</p>
+      <p class="muted" style="margin-top:0; font-size:12.5px;">Dengarkan dulu, lalu klik <b>🎙️ Coba Ucapkan</b>—suaramu akan direkam + dikoreksi per kata yang meleset.</p>
       ${cardsHtml}
-      <button class="btn-primary-orange" id="finishSpeechBtn" type="button">✓ Selesai Shadowing</button>
-    `, 'US Audio');
+      <div class="formula-box" style="margin-top:14px;">
+        <strong>🌙 Tantangan Speaking Malam (Pakai Grammar &amp; Vocab Hari Ini)</strong><br/>
+        <span class="muted" style="font-size:12.5px;">Ucapkan 1–2 kalimat bahasa Inggris bebas memakai rumus <b>${esc(day.formulas[0]?.title || 'hari ini')}</b> dan minimal 1 vocab ini:</span>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; margin:8px 0;">${vocabChips}</div>
+        <button class="btn-primary-orange" id="freeSpeakBtn" type="button" style="padding:11px; font-size:13.5px;">🎙️ Rekam Kalimat Speaking-mu</button>
+        <div id="freeSpeakOut" style="margin-top:10px;"></div>
+      </div>
+      <button class="btn-primary-orange" id="finishSpeechBtn" type="button" style="margin-top:8px;">✓ Selesai Sesi Malam</button>
+    `, 'Malam');
+
+    $('freeSpeakBtn').onclick = () => {
+      $('freeSpeakBtn').textContent = '🔴 Sedang merekam... bicara sekarang';
+      startMicRecognition('en-US', (heard, audioUrl) => {
+        const gCheck = checkSentenceStrict(heard);
+        const usedVocab = day.vocab.filter((v) => heard.toLowerCase().includes(v.word.toLowerCase().split(/[\s(]/)[0])).map((v) => v.word);
+        $('freeSpeakOut').innerHTML = `
+          <div class="vocab-item-card" style="margin-bottom:0;">
+            <span class="grade-pill ${gCheck.cls}">Grammar: ${gCheck.grade}</span>
+            <div style="font-size:13.5px; margin:4px 0;"><strong>Terdengar:</strong> <em>"${esc(heard)}"</em></div>
+            <div style="font-size:12.5px; color:#d4d4d8;">${gCheck.notes.map((n) => `• ${esc(n)}`).join('<br/>')}</div>
+            <div style="font-size:12px; color:#ff9c52; margin-top:6px;"><strong>Vocab hari ini yang kepakai:</strong> ${usedVocab.length ? usedVocab.join(', ') : 'Belum ada — coba selipkan minimal 1 kata dari daftar di atas!'}</div>
+            ${audioUrl ? `<audio controls src="${audioUrl}" style="width:100%; height:36px; margin-top:8px;"></audio>` : ''}
+          </div>
+        `;
+      }, () => { if ($('freeSpeakBtn')) $('freeSpeakBtn').textContent = '🎙️ Rekam Kalimat Speaking-mu'; });
+    };
 
     $('playAllShadowBtn').onclick = () => {
       const fullText = day.shadowing.map((s) => s.en).join('. ');
@@ -672,7 +933,7 @@
   });
 
   $('unitSwitcherBtn').addEventListener('click', () => {
-    const html = DATA.days.map((d) => `
+    const html = getAllDays().map((d) => `
       <button class="lesson-card" data-pick-day="${d.id}" type="button" style="width:100%; margin-bottom:10px; background:var(--surface);">
         <div class="card-icon-circle" style="background:var(--orange-soft); color:var(--orange-bright); font-weight:800; font-size:14px;">${esc(d.label.replace('Hari ', 'H'))}</div>
         <div class="card-meta">
@@ -779,13 +1040,18 @@
       : [{ t: 0, en: 'Putar video YouTube di atas. Tambahkan transkrip dari tombol "+ Tambah URL" untuk subtitle sinkron.', id: '' }];
 
     let activeIdx = 0;
+    let activeWordIdx = 0;
     let showSub = true;
     let slowMode = false;
     let isYtPlaying = false;
 
     openModal('Tonton & Shadowing', `
       <div class="yt-frame" id="ytPlayerMount"></div>
-      <p class="muted" style="margin:0 0 10px; font-size:12px;">💡 Putar video YouTube di atas—subtitle otomatis mengikuti video! Ketuk kata untuk arti, atau pencet <b>🎙️ Shadow</b> untuk rekam &amp; dengar suaramu.</p>
+      <button class="action-banner-btn" id="extractVideoVocabBtn" type="button">
+        <span>📚 Pilih Kosakata dari Video Ini → Paket Harian</span>
+        <span>›</span>
+      </button>
+      <p class="muted" style="margin:0 0 10px; font-size:12px;">💡 Putar video YouTube di atas—highlight oranye jalan <b>per kata</b>! Ketuk kata untuk arti, atau pencet <b>🎙️ Shadow</b> untuk rekam &amp; koreksi suaramu.</p>
       <div class="transcript-list" id="ytTranscriptList"></div>
       <div id="ytShadowResult"></div>
       <div class="video-control-bar">
@@ -800,6 +1066,17 @@
       </div>
     `, vid.duration);
 
+    $('extractVideoVocabBtn').onclick = () => {
+      if (activeYtPlayer && activeYtPlayer.pauseVideo) activeYtPlayer.pauseVideo();
+      openVocabPicker(vid.title, 'Video', lines, () => openVideoPlayer(vidId));
+    };
+
+    function updateWordHighlightOnly() {
+      const wordEls = $('ytTranscriptList')?.querySelectorAll('.transcript-line.active .t-word');
+      if (!wordEls || !wordEls.length) return;
+      wordEls.forEach((el, idx) => el.classList.toggle('hl', idx === activeWordIdx));
+    }
+
     function renderTranscript() {
       const container = $('ytTranscriptList');
       if (!container) return;
@@ -809,7 +1086,7 @@
           return `<div class="transcript-line" data-line="${i}"><span class="muted" style="font-size:11px; margin-right:6px;">${timeTag}</span>${esc(line.en)}</div>`;
         }
         const wordsHtml = line.en.split(' ').map((w, wi) =>
-          `<span class="t-word ${wi === 0 ? 'hl' : ''}" data-tap-word="${esc(w)}">${esc(w)}</span>`
+          `<span class="t-word ${wi === activeWordIdx ? 'hl' : ''}" data-tap-word="${esc(w)}">${esc(w)}</span>`
         ).join(' ');
         const isSaved = state.customWords.some((x) => x.word === line.en);
         return `
@@ -830,6 +1107,7 @@
         el.addEventListener('click', (e) => {
           if (e.target.closest('[data-tap-word]') || e.target.closest('#saveLineBtn')) return;
           activeIdx = Number(el.dataset.line);
+          activeWordIdx = 0;
           $('ytShadowResult').innerHTML = '';
           if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
             activeYtPlayer.seekTo(lines[activeIdx].t, true);
@@ -862,32 +1140,58 @@
       }
     }
 
+    function mountYt() {
+      if (!document.getElementById('ytPlayerMount')) return;
+      activeYtPlayer = new window.YT.Player('ytPlayerMount', {
+        videoId: vid.ytId,
+        playerVars: { rel: 0, modestbranding: 1, cc_load_policy: 1, playsinline: 1, origin: window.location.origin },
+        events: {
+          onStateChange: (e) => {
+            isYtPlaying = e.data === window.YT.PlayerState.PLAYING;
+            if ($('vcPlayBtn')) $('vcPlayBtn').textContent = isYtPlaying ? '⏸' : '▶';
+          }
+        }
+      });
+      activeYtSyncTimer = setInterval(() => {
+        if (!activeYtPlayer || typeof activeYtPlayer.getCurrentTime !== 'function') return;
+        const now = activeYtPlayer.getCurrentTime();
+        let matched = 0;
+        for (let i = 0; i < lines.length; i++) {
+          if (typeof lines[i].t === 'number' && now >= lines[i].t - 0.15) matched = i;
+        }
+        const curLine = lines[matched];
+        const words = curLine.en.split(' ');
+        const startT = typeof curLine.t === 'number' ? curLine.t : 0;
+        const nextLine = lines[matched + 1];
+        const endT = (nextLine && typeof nextLine.t === 'number' && nextLine.t > startT)
+          ? nextLine.t
+          : startT + Math.max(3, words.length * 0.42);
+        const progress = Math.max(0, Math.min(0.999, (now - startT) / Math.max(0.5, endT - startT)));
+        const nextWordIdx = Math.floor(progress * words.length);
+
+        if (matched !== activeIdx) {
+          activeIdx = matched;
+          activeWordIdx = nextWordIdx;
+          renderTranscript();
+        } else if (nextWordIdx !== activeWordIdx) {
+          activeWordIdx = nextWordIdx;
+          updateWordHighlightOnly();
+        }
+      }, 100);
+    }
+
     function initYouTubePlayer() {
       if (window.YT && window.YT.Player) {
-        activeYtPlayer = new window.YT.Player('ytPlayerMount', {
-          videoId: vid.ytId,
-          playerVars: { rel: 0, modestbranding: 1, cc_load_policy: 1, playsinline: 1 },
-          events: {
-            onStateChange: (e) => {
-              isYtPlaying = e.data === window.YT.PlayerState.PLAYING;
-              if ($('vcPlayBtn')) $('vcPlayBtn').textContent = isYtPlaying ? '⏸' : '▶';
-            }
-          }
-        });
-        activeYtSyncTimer = setInterval(() => {
-          if (!activeYtPlayer || !activeYtPlayer.getCurrentTime) return;
-          const now = activeYtPlayer.getCurrentTime();
-          let matched = 0;
-          for (let i = 0; i < lines.length; i++) {
-            if (typeof lines[i].t === 'number' && now >= lines[i].t - 0.3) matched = i;
-          }
-          if (matched !== activeIdx) {
-            activeIdx = matched;
-            renderTranscript();
-          }
-        }, 300);
+        mountYt();
       } else {
-        $('ytPlayerMount').innerHTML = `<iframe class="yt-frame" src="https://www.youtube.com/embed/${esc(vid.ytId)}?rel=0&cc_load_policy=1" allowfullscreen></iframe>`;
+        const prevReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          if (prevReady) prevReady();
+          mountYt();
+        };
+        setTimeout(() => {
+          if (!activeYtPlayer && window.YT && window.YT.Player) mountYt();
+        }, 1200);
       }
     }
 
@@ -1047,6 +1351,10 @@
 
     openModal(`${p.emoji} ${p.name}`, `
       <div class="chat-wrap">
+        <button class="action-banner-btn" id="extractChatVocabBtn" type="button" style="margin-bottom:4px;">
+          <span>📚 Pilih Kosakata dari Percakapan Ini → Paket Harian</span>
+          <span>›</span>
+        </button>
         <div class="chat-messages" id="chatMessages"></div>
         <div class="chat-composer">
           <button class="btn-mini" id="chatMicBtn" type="button" title="Bicara">🎙️</button>
@@ -1055,6 +1363,11 @@
         </div>
       </div>
     `, state.geminiApiKey ? 'Gemini AI' : 'Gratis');
+
+    $('extractChatVocabBtn').onclick = () => {
+      const chatLines = (state.chatHistory[p.id] || []).map((m) => ({ en: m.text, id: m.idText || '' }));
+      openVocabPicker(`Chat dengan ${p.name}`, 'Chat', chatLines, () => openChatSession(p.id));
+    };
 
     function renderMsgs() {
       const msgs = state.chatHistory[p.id];
@@ -1159,7 +1472,7 @@
     `).join('');
 
     const colCards = [
-      ...DATA.days.map((d) => ({ id: d.id, emoji: '📘', title: `${d.label}: ${d.type}`, count: d.vocab.length, level: 'Harian', words: d.vocab })),
+      ...getAllDays().map((d) => ({ id: d.id, emoji: d.id.startsWith('dyn-') ? '✨' : '📘', title: `${d.label}: ${d.title.slice(0, 18)}`, count: d.vocab.length, level: d.id.startsWith('dyn-') ? 'Pilihanmu' : 'Harian', words: d.vocab })),
       ...DATA.extraCollections.map((c) => ({ id: c.id, emoji: c.emoji, title: c.title, count: c.words.length, level: c.level, words: c.words })),
       ...(state.customWords.length ? [{ id: 'custom', emoji: '⭐', title: 'Kata Sendiri', count: state.customWords.length, level: 'Kustom', words: state.customWords }] : [])
     ];
