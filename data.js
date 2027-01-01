@@ -1,0 +1,423 @@
+window.SPEAK_DATA = {
+  days: [
+    {
+      id: 'day1',
+      label: 'Hari 1',
+      type: 'Verb',
+      title: '13 Verb Rutinitas Harian',
+      mascotTip: 'Mulai dari rutinitas harian: I usually ___, I want to ___, dan I\'m ___ because ___.',
+      formulas: [
+        { title: 'Pola Rutinitas', rule: 'I usually + Verb 1', example: 'I usually wake up early and take a shower.' },
+        { title: 'Pola Keinginan', rule: 'I want to + Verb 1', example: 'I want to rest after work.' },
+        { title: 'Pola Alasan', rule: 'I\'m + Adjective + because + kalimat', example: 'I\'m tired because I worked all day.' }
+      ],
+      vocab: [
+        { word: 'wake up', speak: 'wake up', meaning: 'bangun tidur', ipa: '/weɪk ʌp/', tip: 'Huruf k tipis nyambung ke up: weik-ap.', usage: 'Dipakai saat mata terbuka dari tidur.', ex: 'I usually wake up at 6 a.m.' },
+        { word: 'brush (my teeth)', speak: 'brush my teeth', meaning: 'sikat gigi', ipa: '/brʌʃ maɪ tiːθ/', tip: 'b ringan; th di akhir teeth lidah dijepit tipis lalu tiup angin, bukan tit.', usage: 'Wajib sebut objeknya (my teeth / my hair).', ex: 'I brush my teeth every morning.' },
+        { word: 'take (a shower)', speak: 'take a shower', meaning: 'mandi (harian)', ipa: '/teɪk ə ˈʃaʊər/', tip: 'Di Amerika mandi harian selalu take a shower, bukan take a bath.', usage: 'Pasangan wajib: a shower.', ex: 'I want to take a shower right now.' },
+        { word: 'get (dressed)', speak: 'get dressed', meaning: 'berpakaian', ipa: '/ɡet drest/', tip: 'g & d ringan; akhiran -ed di dressed bunyi t tipis (drest).', usage: 'Pasangan wajib: dressed.', ex: 'I get dressed before leaving home.' },
+        { word: 'leave (home / for work)', speak: 'leave for work', meaning: 'berangkat dari rumah / ke kantor', ipa: '/liːv fɔːr wɜːrk/', tip: 'v bergetar di bibir bawah; f di for jelas bukan p.', usage: 'leave home = keluar rumah; leave for work = berangkat ke kantor.', ex: 'I usually leave for work at 8.' },
+        { word: 'go (to work / home)', speak: 'go home', meaning: 'pergi ke kantor / pulang', ipa: '/ɡoʊ hoʊm/', tip: 'go & home meluncur ke u (/oʊ/), bukan go/hom datar.', usage: 'go to work (pakai to), tapi go home (TANPA to!).', ex: 'I want to go home early.' },
+        { word: 'get (home)', speak: 'get home', meaning: 'sampai rumah', ipa: '/ɡet hoʊm/', tip: 'g ringan, home meluncur /hoʊm/.', usage: 'Langsung get home tanpa to.', ex: 'I usually get home at 6 p.m.' },
+        { word: 'wash (___)', speak: 'wash my clothes', meaning: 'mencuci (baju / piring / muka)', ipa: '/wɑːʃ/', tip: 'Akhiran sh lembut (wosy), bukan wos.', usage: 'wash my face, wash the dishes, wash my clothes.', ex: 'I wash my clothes on weekends.' },
+        { word: 'watch (___)', speak: 'watch a movie', meaning: 'menonton (film / TV)', ipa: '/wɑːtʃ/', tip: 'Akhiran ch tegas (/tʃ/).', usage: 'watch a movie, watch TV, watch YouTube.', ex: 'I want to watch a movie tonight.' },
+        { word: 'clean (___)', speak: 'clean my room', meaning: 'membersihkan (kamar / rumah)', ipa: '/kliːn/', tip: 'Vokal i panjang (kliin).', usage: 'clean my room, clean the kitchen.', ex: 'I usually clean my room on Sunday.' },
+        { word: 'check (___)', speak: 'check my phone', meaning: 'mengecek (HP / email)', ipa: '/tʃek/', tip: 'Akhiran -k tipis.', usage: 'check my phone, check my messages.', ex: 'I always check my phone in the morning.' },
+        { word: 'pick up (___)', speak: 'pick up some food', meaning: 'mengambil / beli cepat / jemput', ipa: '/pɪk ʌp/', tip: 'k nyambung ke up (pik-ap).', usage: 'pick up food, pick up my friend.', ex: 'I want to pick up some food nearby.' },
+        { word: 'rest', speak: 'rest', meaning: 'istirahat', ipa: '/rest/', tip: 'Akhiran -st terdengar tipis, jangan hilang jadi res.', usage: 'Langsung rest (atau get some rest), bukan take a rest.', ex: 'I want to take a shower and rest.' }
+      ],
+      shadowing: [
+        { en: 'I usually wake up early and brush my teeth.', ipa: '/aɪ ˈjuːʒuəli weɪk ʌp ˈɜːrli ænd brʌʃ maɪ tiːθ/', tip: 'Jepit lidah tipis di akhir teeth (/θ/).' },
+        { en: 'I take a shower and get dressed before I leave for work.', ipa: '/aɪ teɪk ə ˈʃaʊər ænd ɡet drest bɪˈfɔːr aɪ liːv fɔːr wɜːrk/', tip: 'dressed berakhir bunyi t tipis; v di leave bergetar.' },
+        { en: 'When I get home, I want to wash my clothes and rest.', ipa: '/wen aɪ ɡet hoʊm aɪ wɑːnt tə wɑːʃ maɪ kloʊðz ænd rest/', tip: 'home meluncur /hoʊm/; rest jelas -st.' }
+      ],
+      exercises: [
+        { id: 'Aku biasanya bangun pagi dan sikat gigi.', ans: 'I usually wake up early and brush my teeth.', keywords: ['usually', 'wake up', 'brush', 'teeth'] },
+        { id: 'Aku mau mandi dan istirahat.', ans: 'I want to take a shower and rest.', keywords: ['want to', 'take a shower', 'rest'] },
+        { id: 'Aku biasanya cek HP-ku di rumah.', ans: 'I usually check my phone at home.', keywords: ['usually', 'check', 'phone', 'at home'] }
+      ]
+    },
+    {
+      id: 'day3',
+      label: 'Hari 3',
+      type: 'Adjective',
+      title: '14 Kata Sifat Sehari-hari',
+      mascotTip: 'Kata sifat WAJIB ditemani lem am / is / are! Jangan lupa: my room IS messy, I\'M upset.',
+      formulas: [
+        { title: 'Kotak 2 (Kata Sifat)', rule: 'Subject + am / is / are + Adjective', example: 'My room is messy. / I\'m still upset.' },
+        { title: 'Jangan Gabung Because + So', rule: 'Pilih salah satu: because ATAU so', example: 'Because it\'s crowded, it\'s noisy.' }
+      ],
+      vocab: [
+        { word: 'messy', speak: 'messy', meaning: 'berantakan', ipa: '/ˈmesi/', tip: 'e pendek rileks (mesi).', usage: 'My room is messy, my desk is messy.', ex: 'My bedroom is a bit messy.' },
+        { word: 'crowded', speak: 'crowded', meaning: 'ramai / penuh sesak', ipa: '/ˈkraʊdɪd/', tip: 'd ringan (jangan d berat medhok).', usage: 'Dipakai untuk tempat (the shop, the street).', ex: 'That shop is always crowded.' },
+        { word: 'noisy', speak: 'noisy', meaning: 'berisik', ipa: '/ˈnɔɪzi/', tip: 's di tengah bunyi z (noizi).', usage: 'It\'s noisy outside.', ex: 'It\'s too noisy outside right now.' },
+        { word: 'quiet', speak: 'quiet', meaning: 'sepi / tenang', ipa: '/ˈkwaɪət/', tip: 'Dua suku kata: kwai-ət (bukan kwait).', usage: 'It\'s quiet at home.', ex: 'It\'s already quiet at home.' },
+        { word: 'sticky', speak: 'sticky', meaning: 'lengket', ipa: '/ˈstɪki/', tip: 'i pendek rileks, bukan stiiki.', usage: 'I feel sticky, my hands are sticky.', ex: 'I feel sticky after jogging.' },
+        { word: 'greasy', speak: 'greasy', meaning: 'berminyak', ipa: '/ˈɡriːsi/', tip: 'g ringan; ejaan pakai s (greasy), bukan z.', usage: 'Untuk makanan gorengan, kulit, atau tangan.', ex: 'The food is really greasy.' },
+        { word: 'salty', speak: 'salty', meaning: 'asin', ipa: '/ˈsɔːlti/', tip: 'a bulat seperti o (solti).', usage: 'The salad is too salty.', ex: 'This soup is too salty.' },
+        { word: 'sore', speak: 'sore', meaning: 'pegal / nyeri otot', ipa: '/sɔːr/', tip: 'r Amerika menggulung halus.', usage: 'My legs are sore, I\'m still sore.', ex: 'My hand is sore after cooking.' },
+        { word: 'broken', speak: 'broken', meaning: 'rusak / patah', ipa: '/ˈbroʊkən/', tip: 'b ringan; o meluncur /oʊ/ (brouken).', usage: 'My phone is broken.', ex: 'My phone is almost broken.' },
+        { word: 'comfortable', speak: 'comfortable', meaning: 'nyaman', ipa: '/ˈkʌmftərbəl/', tip: 'Orang Amerika baca 3 suku kata: kamf-ter-bel (bukan kom-for-te-bel).', usage: 'I feel comfortable at home.', ex: 'I feel really comfortable here.' },
+        { word: 'upset', speak: 'upset', meaning: 'kesal / sedih kecewa', ipa: '/ʌpˈset/', tip: 'Tekanan di suku kata kedua: ap-SET.', usage: 'I\'m upset because...', ex: 'I\'m still upset because my pan is broken.' },
+        { word: 'awkward', speak: 'awkward', meaning: 'canggung', ipa: '/ˈɔːkwərd/', tip: 'aw bunyi o panjang (ok-werd); d akhir ringan.', usage: 'I feel a bit awkward.', ex: 'It\'s a bit awkward right now.' },
+        { word: 'wet', speak: 'wet', meaning: 'basah', ipa: '/wet/', tip: 'e pendek, t akhir tipis.', usage: 'My shoes are wet, it\'s wet outside.', ex: 'It\'s already wet outside.' },
+        { word: 'expensive', speak: 'expensive', meaning: 'mahal', ipa: '/ɪkˈspensɪv/', tip: 'Akhiran -ve bergetar (/v/), bukan ekspensif/ekspensip.', usage: 'The food is too expensive.', ex: 'Food nearby is too expensive.' }
+      ],
+      shadowing: [
+        { en: 'My room is messy, but I still feel comfortable at home.', ipa: '/maɪ ruːm ɪz ˈmesi bʌt aɪ stɪl fiːl ˈkʌmftərbəl æt hoʊm/', tip: 'comfortable = kamf-ter-bel; home meluncur /hoʊm/.' },
+        { en: 'The food is too expensive and really greasy.', ipa: '/ðə fuːd ɪz tuː ɪkˈspensɪv ænd ˈrɪli ˈɡriːsi/', tip: 'th di the bergetar; v di expensive bergetar.' },
+        { en: 'I\'m still upset because my phone is broken.', ipa: '/aɪm stɪl ʌpˈset bɪˈkɔːz maɪ foʊn ɪz ˈbroʊkən/', tip: 'b ringan di broken; phone meluncur /foʊn/.' }
+      ],
+      exercises: [
+        { id: 'Kamarku berantakan, tapi aku nyaman di rumah.', ans: 'My room is messy, but I am comfortable at home.', keywords: ['room is messy', 'comfortable', 'at home'] },
+        { id: 'Makanannya terlalu asin dan mahal.', ans: 'The food is too salty and expensive.', keywords: ['food is', 'too salty', 'expensive'] },
+        { id: 'Aku masih kesal karena HP-ku rusak.', ans: 'I\'m still upset because my phone is broken.', keywords: ['upset', 'because', 'phone is broken'] }
+      ]
+    },
+    {
+      id: 'day4',
+      label: 'Hari 4',
+      type: 'Adverb',
+      title: '14 Adverb & Waktu/Tempat',
+      mascotTip: 'Urutan akhir kalimat: TEMPAT dulu baru WAKTU (at home right now, outside earlier).',
+      formulas: [
+        { title: 'Penguat + Kata Sifat', rule: 'Subject + am/is/are + (really / a bit / too) + Adjective', example: 'The food is really greasy and too expensive.' },
+        { title: 'Tempat + Waktu', rule: '... + Tempat + Waktu', example: 'I\'m at home right now. / It\'s quiet at home tonight.' }
+      ],
+      vocab: [
+        { word: 'right now', speak: 'right now', meaning: 'sekarang juga', ipa: '/raɪt naʊ/', tip: 't di right ditahan tipis, langsung sambung now.', usage: 'Taruh di akhir kalimat.', ex: 'I\'m at home right now.' },
+        { word: 'later (today / tonight)', speak: 'later tonight', meaning: 'nanti (hari ini / malam ini)', ipa: '/ˈleɪɾər təˈnaɪt/', tip: 't di later lunak mirip d tipis; later selalu di depan tonight.', usage: 'later tonight (bukan tonight later).', ex: 'I want to rest later tonight.' },
+        { word: 'earlier (today)', speak: 'earlier today', meaning: 'tadi (hari ini)', ipa: '/ˈɜːrliər təˈdeɪ/', tip: 'r Amerika menggulung halus.', usage: 'Untuk kejadian yang baru lewat hari ini.', ex: 'It was crowded earlier today.' },
+        { word: 'sometimes', speak: 'sometimes', meaning: 'kadang-kadang', ipa: '/ˈsʌmtaɪmz/', tip: 'Akhiran -s bunyi z (samtaimz), jangan hilang.', usage: 'Awal kalimat atau sebelum kata kerja.', ex: 'Sometimes I forget to charge my phone.' },
+        { word: 'always', speak: 'always', meaning: 'selalu', ipa: '/ˈɔːlweɪz/', tip: 'a bulat (ol-weiz), akhiran z jelas.', usage: 'Sebelum verb atau setelah am/is/are.', ex: 'It\'s always crowded outside.' },
+        { word: 'already', speak: 'already', meaning: 'sudah', ipa: '/ɔːlˈredi/', tip: 'd ringan (bukan d berat medhok).', usage: 'Setelah am/is/are atau sebelum verb.', ex: 'It\'s already quiet at home.' },
+        { word: 'still', speak: 'still', meaning: 'masih', ipa: '/stɪl/', tip: 'i pendek rileks, jangan dipanjangkan stiil.', usage: 'Setelah am/is/are.', ex: 'I\'m still sore right now.' },
+        { word: 'really (___)', speak: 'really greasy', meaning: 'banget / benar-benar', ipa: '/ˈrɪli/', tip: 'r halus tanpa getar.', usage: 'Wajib diikuti adjective atau verb.', ex: 'This food is really greasy.' },
+        { word: 'a bit (___)', speak: 'a bit messy', meaning: 'agak / sedikit', ipa: '/ə bɪt/', tip: 'b ringan; jangan lupa kata a di depan bit.', usage: 'Wajib diikuti adjective.', ex: 'My room is a bit messy.' },
+        { word: 'outside', speak: 'outside', meaning: 'di luar', ipa: '/ˌaʊtˈsaɪd/', tip: 'd di akhir ringan tapi tetap ada.', usage: 'Langsung outside (tanpa in/at).', ex: 'It\'s really noisy outside.' },
+        { word: 'nearby', speak: 'nearby', meaning: 'di dekat sini', ipa: '/ˌnɪrˈbaɪ/', tip: 'b ringan, r halus.', usage: 'Taruh di akhir kalimat tanpa at/in.', ex: 'I want to grab coffee nearby.' },
+        { word: 'at (home / work)', speak: 'at home', meaning: 'di (rumah / kantor)', ipa: '/æt hoʊm/', tip: 'home meluncur /hoʊm/ (houm).', usage: 'Selalu pakai at home / at work.', ex: 'I\'m still at work right now.' },
+        { word: 'too (___)', speak: 'too expensive', meaning: 'terlalu (___)', ipa: '/tuː/', tip: 't keluar angin tipis; untuk mengeluh/berlebihan.', usage: 'too salty, too crowded, too expensive.', ex: 'The food is too expensive.' },
+        { word: 'almost (___)', speak: 'almost broken', meaning: 'hampir (___)', ipa: '/ˈɔːlmoʊst/', tip: 'o meluncur /oʊ/, akhiran -st tipis.', usage: 'almost home, almost broken, almost ready.', ex: 'My phone is almost broken.' }
+      ],
+      shadowing: [
+        { en: 'I\'m at home right now, and my bedroom is still a bit messy.', ipa: '/aɪm æt hoʊm raɪt naʊ ænd maɪ ˈbedruːm ɪz stɪl ə bɪt ˈmesi/', tip: 'b ringan di bedroom & bit; home = houm.' },
+        { en: 'Because it\'s always crowded and too noisy outside, I feel really comfortable at home.', ipa: '/bɪˈkɔːz ɪts ˈɔːlweɪz ˈkraʊdɪd ænd tuː ˈnɔɪzi ˌaʊtˈsaɪd/', tip: 'always berakhir z; outside berakhir d ringan.' },
+        { en: 'It\'s already quiet at home, so I want to watch a movie later.', ipa: '/ɪts ɔːlˈredi ˈkwaɪət æt hoʊm soʊ aɪ wɑːnt tə wɑːtʃ ə ˈmuːvi ˈleɪɾər/', tip: 'later = lei-der ringan.' }
+      ],
+      exercises: [
+        { id: 'Aku di rumah sekarang, dan kamarku masih agak berantakan.', ans: 'I\'m at home right now, and my bedroom is still a bit messy.', keywords: ['at home', 'right now', 'is still', 'a bit messy'] },
+        { id: 'Di luar selalu ramai dan terlalu berisik.', ans: 'It\'s always crowded and too noisy outside.', keywords: ['it\'s', 'always crowded', 'too noisy', 'outside'] },
+        { id: 'Di rumah sudah sepi, jadi aku mau nonton film nanti.', ans: 'It\'s already quiet at home, so I want to watch a movie later.', keywords: ['it\'s already quiet', 'at home', 'watch a movie', 'later'] }
+      ]
+    },
+    {
+      id: 'day5',
+      label: 'Hari 5',
+      type: 'Ungkapan',
+      title: '14 Ungkapan Sehari-hari',
+      mascotTip: 'Mulai kalimat dengan I think + kalimat lengkap (tetap wajib ada it\'s / is!).',
+      formulas: [
+        { title: 'Pendapat Natural', rule: 'I think + kalimat lengkap (Subject + is/are/verb)', example: 'To be honest, I think it\'s too expensive.' },
+        { title: 'Kondisi Tempat', rule: 'It\'s + (Adverb) + Adjective + tempat', example: 'It\'s already quiet at home, so take your time.' }
+      ],
+      vocab: [
+        { word: 'to be honest', speak: 'to be honest', meaning: 'jujur aja', ipa: '/tə bi ˈɑːnɪst/', tip: 'h di honest TIDAK dibaca (onist).', usage: 'Awal kalimat sebelum pendapat jujur.', ex: 'To be honest, I\'m still a bit upset.' },
+        { word: 'never mind', speak: 'never mind', meaning: 'nggak jadi deh / lupakan', ipa: '/ˈnevər maɪnd/', tip: 'v bergetar di never; d ringan di akhir mind.', usage: 'Saat batal minta sesuatu.', ex: 'Never mind, it\'s not a big deal.' },
+        { word: 'no worries', speak: 'no worries', meaning: 'santai aja / nggak masalah', ipa: '/noʊ ˈwɜːriz/', tip: 'no meluncur /noʊ/; akhiran z (woriz).', usage: 'Balasan saat orang minta maaf/makasih.', ex: 'No worries, take your time.' },
+        { word: 'it\'s not a big deal', speak: 'it\'s not a big deal', meaning: 'bukan masalah besar', ipa: '/ɪts nɑːt ə bɪɡ diːl/', tip: 'b & d ringan; not a nyambung jadi na-də.', usage: 'Untuk hal yang sepele.', ex: 'My room is messy, but it\'s not a big deal.' },
+        { word: 'take your time', speak: 'take your time', meaning: 'nggak usah buru-buru', ipa: '/teɪk jʊr taɪm/', tip: 't di take & time keluar angin tipis.', usage: 'Ke orang lain yang sedang bersiap.', ex: 'I\'m still at home, so take your time.' },
+        { word: 'by the way', speak: 'by the way', meaning: 'ngomong-ngomong', ipa: '/baɪ ðə weɪ/', tip: 'th di the bergetar (bukan de keras).', usage: 'Awal kalimat untuk ganti topik.', ex: 'By the way, it\'s really crowded outside.' },
+        { word: 'that makes sense', speak: 'that makes sense', meaning: 'masuk akal / pantesan', ipa: '/ðæt meɪks sens/', tip: 'th di that bergetar; -s jelas.', usage: 'Respon saat kamu paham alasannya.', ex: 'Your phone is broken? That makes sense.' },
+        { word: 'I don\'t mind (___)', speak: 'I don\'t mind', meaning: 'aku nggak keberatan', ipa: '/aɪ doʊnt maɪnd/', tip: 'd ringan, don\'t meluncur /doʊnt/.', usage: 'Berdiri sendiri atau + V-ing.', ex: 'It\'s a bit noisy, but I don\'t mind.' },
+        { word: 'sounds good', speak: 'sounds good', meaning: 'oke, sip', ipa: '/saʊndz ɡʊd/', tip: 's bunyi z; g & d di good ringan.', usage: 'Menyetujui rencana/ajakan.', ex: 'Watch a movie tonight? Sounds good!' },
+        { word: 'I\'m on my way', speak: 'I\'m on my way', meaning: 'aku lagi di jalan', ipa: '/aɪm ɑːn maɪ weɪ/', tip: 'way meluncur /weɪ/.', usage: 'Bisa tambah home / to work.', ex: 'I\'m on my way home right now.' },
+        { word: 'hang on (a second)', speak: 'hang on a second', meaning: 'tunggu sebentar', ipa: '/hæŋ ɑːn ə ˈsekənd/', tip: 'hang nyambung halus ke on (haeng-on), tanpa g keras.', usage: 'Minta orang nunggu sebentar.', ex: 'Hang on a second, I want to check my phone.' },
+        { word: 'it depends (on ___)', speak: 'it depends', meaning: 'tergantung', ipa: '/ɪt dɪˈpendz/', tip: 'd ringan, akhiran -s wajib bunyi z!', usage: 'It depends. / It depends on the food.', ex: 'I want to go out later, but it depends.' },
+        { word: 'just in case', speak: 'just in case', meaning: 'buat jaga-jaga', ipa: '/dʒʌst ɪn keɪs/', tip: 'case meluncur /keɪs/, bukan kes datar.', usage: 'Taruh di akhir kalimat.', ex: 'I want to bring an umbrella just in case.' },
+        { word: 'I have no idea', speak: 'I have no idea', meaning: 'aku sama sekali nggak tahu', ipa: '/aɪ hæv noʊ aɪˈdiːə/', tip: 'v di have bergetar; d di idea ringan.', usage: 'Berdiri sendiri atau + why/where/what.', ex: 'I have no idea why my phone is broken.' }
+      ],
+      shadowing: [
+        { en: 'By the way, I\'m on my way home right now, but it\'s always crowded outside.', ipa: '/baɪ ðə weɪ aɪm ɑːn maɪ weɪ hoʊm raɪt naʊ/', tip: 'th di the bergetar; home = houm.' },
+        { en: 'To be honest, I\'m a bit upset because my phone is almost broken, and I have no idea why.', ipa: '/tə bi ˈɑːnɪst aɪm ə bɪt ʌpˈset bɪˈkɔːz maɪ foʊn ɪz ˈɔːlmoʊst ˈbroʊkən/', tip: 'honest tanpa h; have pakai v bergetar.' },
+        { en: 'It\'s already quiet at home, so take your time—I don\'t mind.', ipa: '/ɪts ɔːlˈredi ˈkwaɪət æt hoʊm soʊ teɪk jʊr taɪm aɪ doʊnt maɪnd/', tip: 'don\'t meluncur /doʊnt/, mind berakhir d ringan.' }
+      ],
+      exercises: [
+        { id: 'Jujur aja, menurutku makanannya terlalu mahal.', ans: 'To be honest, I think the food is too expensive.', keywords: ['to be honest', 'i think', 'food is', 'too expensive'] },
+        { id: 'Tunggu sebentar, aku mau cek HP-ku buat jaga-jaga.', ans: 'Hang on a second, I want to check my phone just in case.', keywords: ['hang on', 'check my phone', 'just in case'] },
+        { id: 'Di rumah sudah sepi, jadi santai aja—aku nggak keberatan.', ans: 'It\'s already quiet at home, so take your time, I don\'t mind.', keywords: ['it\'s already quiet', 'at home', 'take your time', 'don\'t mind'] }
+      ]
+    },
+    {
+      id: 'day6',
+      label: 'Hari 6',
+      type: 'Verb 2',
+      title: '14 Verb Sehari-hari (Siklus 2)',
+      mascotTip: 'Cek 2 Kotak sebelum kirim: wajib pasang I\'m sebelum -ing, dan is / It\'s sebelum kata sifat!',
+      formulas: [
+        { title: 'Kotak 1 — Kebutuhan & Penolakan', rule: 'I need to + Verb 1 / I don\'t want to + Verb 1', example: 'I need to charge my phone right now.' },
+        { title: 'Kotak 2 — Lagi Dikerjain Sekarang', rule: 'I\'m + Verb-ing + (objek) + right now', example: 'I\'m looking for my keys. / I\'m waiting for my friend.' }
+      ],
+      vocab: [
+        { word: 'put on (___)', speak: 'put on my jacket', meaning: 'memakai (jaket / sepatu)', ipa: '/pʊt ɑːn/', tip: 'Nyambung lunak jadi pud-on.', usage: 'Proses memasang ke badan (put on my jacket).', ex: 'I want to put on my jacket just in case.' },
+        { word: 'take off (___)', speak: 'take off my shoes', meaning: 'melepas (sepatu / jaket)', ipa: '/teɪk ɔːf/', tip: 'f di off tipis, bukan op.', usage: 'take off my shoes, take off my jacket.', ex: 'I usually take off my shoes at home.' },
+        { word: 'turn on / off (___)', speak: 'turn off the light', meaning: 'menyalakan / mematikan', ipa: '/tɜːrn ɔːf/', tip: 'r halus Amerika; f tipis.', usage: 'Lampu/AC/HP (jangan pakai open/close!).', ex: 'I need to turn off the light.' },
+        { word: 'charge (my phone)', speak: 'charge my phone', meaning: 'mengecas (HP / laptop)', ipa: '/tʃɑːrdʒ maɪ foʊn/', tip: 'f di phone jelas bukan pon; o meluncur /oʊ/.', usage: 'Selalu sebut perangkatnya.', ex: 'I need to charge my phone right now.' },
+        { word: 'bring (___)', speak: 'bring an umbrella', meaning: 'membawa (ikut bersamamu)', ipa: '/brɪŋ/', tip: 'b ringan; ng halus tanpa g keras.', usage: 'bring my bag, bring lunch, bring an umbrella.', ex: 'I usually bring lunch to work.' },
+        { word: 'grab (___)', speak: 'grab some coffee', meaning: 'ambil / beli cepat', ipa: '/ɡræb/', tip: 'g & b ringan; vokal a-e agak lebar.', usage: 'grab coffee, grab lunch, grab my keys.', ex: 'I want to grab some coffee nearby.' },
+        { word: 'order (___)', speak: 'order food', meaning: 'memesan (makanan / barang)', ipa: '/ˈɔːrdər/', tip: 'd ringan, r halus. Jangan tertukar massage (pijat)!', usage: 'Langsung order food (tanpa a / for).', ex: 'I don\'t want to order food nearby.' },
+        { word: 'wait (for ___)', speak: 'wait for my friend', meaning: 'menunggu (___)', ipa: '/weɪt fɔːr/', tip: 'wait meluncur /weɪt/; f di for jelas.', usage: 'WAJIB pakai for kalau ada objek!', ex: 'I\'m waiting for my friend right now.' },
+        { word: 'look for (___)', speak: 'look for my keys', meaning: 'mencari (___)', ipa: '/lʊk fɔːr/', tip: 'k tipis, f jelas. Beda dari find (menemukan).', usage: 'WAJIB pakai for: look for my keys.', ex: 'Hang on, I\'m looking for my keys.' },
+        { word: 'find (___)', speak: 'find my keys', meaning: 'menemukan (___)', ipa: '/faɪnd/', tip: 'f jelas, d di akhir ringan tapi jangan hilang.', usage: 'Langsung objek: find my phone.', ex: 'I need to find a quiet place.' },
+        { word: 'forget (___ / to ___)', speak: 'forget to charge', meaning: 'lupa (___ / untuk ___)', ipa: '/fərˈɡet/', tip: 'f jelas bukan p, g ringan.', usage: 'forget my wallet / forget to charge it.', ex: 'Sometimes I forget to charge my phone.' },
+        { word: 'remember (___ / to ___)', speak: 'remember to bring', meaning: 'ingat (___ / untuk ___)', ipa: '/rɪˈmembər/', tip: 'b ringan, r halus.', usage: 'remember to turn off the light.', ex: 'I need to remember to buy milk later.' },
+        { word: 'spend (money on ___)', speak: 'spend too much money on food', meaning: 'menghabiskan (waktu / uang)', ipa: '/spend/', tip: 'd di akhir ringan tapi jelas.', usage: 'WAJIB pakai on: spend money on food (bukan for).', ex: 'I don\'t want to spend too much money on food.' },
+        { word: 'fix (___)', speak: 'fix my phone', meaning: 'memperbaiki (___)', ipa: '/fɪks/', tip: 'f jelas; akhiran -ks tuntas (fiks).', usage: 'fix my phone, fix the chair.', ex: 'I need to fix my phone later tonight.' }
+      ],
+      shadowing: [
+        { en: 'Hang on a second, I\'m looking for my keys and I need to turn off the light.', ipa: '/hæŋ ɑːn ə ˈsekənd aɪm ˈlʊkɪŋ fɔːr maɪ kiːz ænd aɪ niːd tə tɜːrn ɔːf ðə laɪt/', tip: 'hang-on halus tanpa g keras; off pakai f tipis.' },
+        { en: 'I want to put on my jacket and bring an umbrella just in case, because it\'s already wet outside.', ipa: '/aɪ wɑːnt tə pʊɾɑːn maɪ ˈdʒækɪt ænd brɪŋ ən ʌmˈbrelə dʒʌst ɪn keɪs/', tip: 'put on = pud-on; b ringan di bring.' },
+        { en: 'By the way, I\'m waiting for my friend right now, and I need to charge my phone.', ipa: '/baɪ ðə weɪ aɪm ˈweɪɾɪŋ fɔːr maɪ frend raɪt naʊ/', tip: 'waiting for = wei-ding for; phone = foun.' },
+        { en: 'To be honest, I don\'t want to order food nearby because the food is too expensive and really greasy.', ipa: '/tə bi ˈɑːnɪst aɪ doʊnt wɑːnt tu ˈɔːrdər fuːd ˌnɪrˈbaɪ/', tip: 'honest tanpa h; expensive berakhir v bergetar.' },
+        { en: 'I don\'t want to spend too much money on food, so I usually bring lunch to work.', ipa: '/aɪ doʊnt wɑːnt tə spend tuː mʌtʃ ˈmʌni ɑːn fuːd/', tip: 'spend berakhir d ringan; usually = yu-zhu-əli.' },
+        { en: 'I need to fix my phone later tonight because it\'s almost broken, and sometimes I forget to charge it.', ipa: '/aɪ niːd tə fɪks maɪ foʊn ˈleɪɾər təˈnaɪt bɪˈkɔːz ɪts ˈɔːlmoʊst ˈbroʊkən/', tip: 'fix tuntas -ks; later = lei-der.' },
+        { en: 'It\'s already quiet at home, so I want to take off my shoes, take a shower, and rest.', ipa: '/ɪts ɔːlˈredi ˈkwaɪət æt hoʊm soʊ aɪ wɑːnt tə teɪk ɔːf maɪ ʃuːz/', tip: 'home = houm; rest tuntas -st.' }
+      ],
+      exercises: [
+        { id: 'Tunggu sebentar, aku lagi nyari kunciku dan aku perlu matiin lampu.', ans: 'Hang on a second, I\'m looking for my keys and I need to turn off the light.', keywords: ['hang on', 'i\'m looking for', 'turn off', 'light'] },
+        { id: 'Ngomong-ngomong, aku lagi nunggu temanku sekarang, dan aku perlu ngecas HP-ku.', ans: 'By the way, I\'m waiting for my friend right now, and I need to charge my phone.', keywords: ['by the way', 'i\'m waiting for', 'charge my phone'] },
+        { id: 'Jujur aja, aku nggak mau pesan makanan di dekat sini karena makanannya terlalu mahal dan berminyak banget.', ans: 'To be honest, I don\'t want to order food nearby because the food is too expensive and really greasy.', keywords: ['to be honest', 'order food', 'food is', 'expensive', 'greasy'] },
+        { id: 'Aku nggak mau keluarin terlalu banyak uang buat makanan, jadi aku biasanya bawa bekal ke kantor.', ans: 'I don\'t want to spend too much money on food, so I usually bring lunch to work.', keywords: ['spend', 'money on food', 'usually', 'bring lunch'] },
+        { id: 'Aku perlu benerin HP-ku nanti malam karena udah hampir rusak.', ans: 'I need to fix my phone later tonight because it\'s almost broken.', keywords: ['fix my phone', 'later tonight', 'it\'s almost broken'] },
+        { id: 'Di rumah sudah sepi, jadi aku mau lepas sepatu, mandi, dan istirahat.', ans: 'It\'s already quiet at home, so I want to take off my shoes, take a shower, and rest.', keywords: ['it\'s already quiet', 'at home', 'take off', 'take a shower', 'rest'] }
+      ]
+    }
+  ],
+
+  extraCollections: [
+    {
+      id: 'col-smalltalk',
+      emoji: '💬',
+      title: 'Basa-basi',
+      level: 'B1',
+      words: [
+        { word: 'How\'s it going?', speak: 'How is it going?', meaning: 'Apa kabar? (santai)', ipa: '/haʊz ɪt ˈɡoʊɪŋ/', tip: 'Nyambung cepat: hau-zit gou-ing.', usage: 'Sapaan paling sering dipakai orang Amerika.', ex: 'Hey! How\'s it going?' },
+        { word: 'Not bad', speak: 'Not bad', meaning: 'Lumayan / baik-baik aja', ipa: '/nɑːt bæd/', tip: 'b & d ringan.', usage: 'Jawaban santai untuk How\'s it going.', ex: 'Not bad, just a bit tired.' },
+        { word: 'Same here', speak: 'Same here', meaning: 'Aku juga sama', ipa: '/seɪm hɪr/', tip: 'same meluncur /seɪm/.', usage: 'Saat kamu setuju / merasakan hal yang sama.', ex: 'I\'m so tired today. — Same here!' },
+        { word: 'Long time no see', speak: 'Long time no see', meaning: 'Lama nggak ketemu', ipa: '/lɔːŋ taɪm noʊ siː/', tip: 'no meluncur /noʊ/.', usage: 'Saat ketemu teman lama.', ex: 'Hey! Long time no see!' }
+      ]
+    },
+    {
+      id: 'col-hobby',
+      emoji: '🎵',
+      title: 'Hobi',
+      level: 'B1',
+      words: [
+        { word: 'work out', speak: 'work out', meaning: 'olahraga / nge-gym', ipa: '/wɜːrk aʊt/', tip: 'k nyambung ke out: wer-kaut.', usage: 'I usually work out after work.', ex: 'I try to work out three times a week.' },
+        { word: 'hang out', speak: 'hang out', meaning: 'nongkrong / main bareng', ipa: '/hæŋ aʊt/', tip: 'hang nyambung ke out tanpa g keras.', usage: 'hang out with my friends.', ex: 'I want to hang out with my friends tonight.' },
+        { word: 'binge-watch', speak: 'binge watch', meaning: 'maraton nonton serial', ipa: '/bɪndʒ wɑːtʃ/', tip: 'b ringan.', usage: 'binge-watch a show.', ex: 'I love to binge-watch movies on weekends.' },
+        { word: 'chill at home', speak: 'chill at home', meaning: 'santai-santai di rumah', ipa: '/tʃɪl æt hoʊm/', tip: 'home meluncur /hoʊm/.', usage: 'Gaya santai anak muda Amerika.', ex: 'I just want to chill at home tonight.' }
+      ]
+    }
+  ],
+
+  videos: [
+    {
+      id: 'v1',
+      ytId: 'eIho2S0ZahI',
+      title: 'TED — How to Speak So That People Want to Listen',
+      category: 'Learn English',
+      level: 'Menengah',
+      duration: '9:58',
+      speakTag: true,
+      transcript: [
+        { t: 12, en: 'The human voice: It\'s the instrument we all play.', id: 'Suara manusia: ini adalah instrumen yang kita semua mainkan.' },
+        { t: 16, en: 'It\'s the most powerful sound in the world, probably.', id: 'Ini mungkin suara paling kuat di dunia.' },
+        { t: 19, en: 'It\'s the only one that can start a war or say "I love you."', id: 'Ini satu-satunya yang bisa memulai perang atau mengucapkan "Aku cinta kamu."' },
+        { t: 23, en: 'And yet many people have the experience that when they speak, people don\'t listen to them.', id: 'Namun banyak orang mengalami saat mereka bicara, orang-orang tidak mendengarkan.' },
+        { t: 29, en: 'And why is that? How can we speak powerfully to make change in the world?', id: 'Kenapa begitu? Bagaimana kita bisa bicara dengan kuat untuk membuat perubahan?' },
+        { t: 34, en: 'What I\'d like to suggest, there are a number of habits that we need to move away from.', id: 'Yang ingin aku sarankan, ada beberapa kebiasaan yang perlu kita tinggalkan.' }
+      ]
+    },
+    {
+      id: 'v2',
+      ytId: 'hL1-340ODCM',
+      title: 'Zootopia — Flash the Sloth DMV Scene',
+      category: 'Movies & Cartoons',
+      level: 'Menengah',
+      duration: '2:45',
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Flash is the fastest guy in there. If you need something done, he\'s on it.', id: 'Flash itu orang tercepat di sana. Kalau kamu butuh sesuatu beres, dia langsung kerjain.' },
+        { t: 6, en: 'I hope so. We are really fighting the clock and every minute counts.', id: 'Semoga ya. Kita beneran dikejar waktu dan setiap menit berharga.' },
+        { t: 12, en: 'Wait. They\'re all sloths? You said this was going to be quick!', id: 'Tunggu. Mereka semua kungkang? Katamu ini bakal cepat!' },
+        { t: 20, en: 'What? Are you saying that because he\'s a sloth, he can\'t be fast?', id: 'Apa? Kamu bilang karena dia kungkang, dia nggak bisa cepat?' },
+        { t: 26, en: 'I thought in Zootopia, anyone could be anything.', id: 'Kukira di Zootopia, siapa pun bisa jadi apa pun.' },
+        { t: 32, en: 'Flash, Flash, hundred-yard dash! Buddy, it\'s nice to see you.', id: 'Flash, Flash, pelari cepat! Sobat, senang ketemu kamu.' },
+        { t: 38, en: 'Nice to... see you... too.', id: 'Senang... ketemu kamu... juga.' }
+      ]
+    },
+    {
+      id: 'v3',
+      ytId: 'arj7oStGLkU',
+      title: 'TED — Inside the Mind of a Master Procrastinator',
+      category: 'Most viral',
+      level: 'Menengah',
+      duration: '14:03',
+      speakTag: true,
+      transcript: [
+        { t: 12, en: 'So in college, I was a government major, which means I had to write a lot of papers.', id: 'Jadi waktu kuliah, aku jurusan pemerintahan, artinya aku harus nulis banyak makalah.' },
+        { t: 19, en: 'Now, when a normal student writes a paper, they might spread the work out a little like this.', id: 'Nah, kalau mahasiswa normal nulis makalah, mereka membagi kerjanya sedikit demi sedikit seperti ini.' },
+        { t: 27, en: 'So, you know, you get started maybe a little slowly, but you get enough done in the first week.', id: 'Jadi, kamu tahu, mulai agak pelan, tapi cukup banyak yang selesai di minggu pertama.' },
+        { t: 35, en: 'Everything stays civil. And I would want to do that like that.', id: 'Semuanya tetap terkendali. Dan aku sebenarnya mau ngerjain seperti itu juga.' }
+      ]
+    },
+    {
+      id: 'v4',
+      ytId: 'Ks-_Mh1QhMc',
+      title: 'TED — Your Body Language May Shape Who You Are',
+      category: 'TED & Ideas',
+      level: 'Menengah',
+      duration: '21:02',
+      speakTag: true,
+      transcript: [
+        { t: 4, en: 'So I want to start by offering you a free, no-tech life hack.', id: 'Jadi aku mau mulai dengan nawarin kamu trik hidup gratis tanpa teknologi.' },
+        { t: 10, en: 'And all it requires of you is this: that you change your posture for two minutes.', id: 'Dan yang dibutuhkan cuma ini: kamu ubah postur tubuhmu selama dua menit.' },
+        { t: 17, en: 'But before I give it away, I want to ask you to right now do a little audit of your body.', id: 'Tapi sebelum aku kasih tahu, aku mau minta kamu cek posisi tubuhmu sekarang juga.' }
+      ]
+    },
+    {
+      id: 'v5',
+      ytId: 'fLJsdqxnZb0',
+      title: 'TED — The Happy Secret to Better Work',
+      category: 'TED & Ideas',
+      level: 'Menengah',
+      duration: '12:20',
+      speakTag: false,
+      transcript: [
+        { t: 14, en: 'When I was seven years old and my sister was just five years old, we were playing on top of a bunk bed.', id: 'Waktu aku umur tujuh tahun dan adikku baru lima tahun, kami lagi main di atas ranjang tingkat.' },
+        { t: 22, en: 'I was two years older than her at the time — I mean, I\'m two years older than her now.', id: 'Aku dua tahun lebih tua dari dia waktu itu — maksudku, sekarang juga tetap dua tahun lebih tua.' }
+      ]
+    },
+    {
+      id: 'v6',
+      ytId: 'iCvmsMzlF7o',
+      title: 'TED — The Power of Vulnerability',
+      category: 'Vlogs & Bloggers',
+      level: 'Menengah',
+      duration: '20:19',
+      speakTag: true,
+      transcript: [
+        { t: 13, en: 'So, I\'ll start with this: a couple years ago, an event planner called me.', id: 'Jadi, aku mulai dengan ini: beberapa tahun lalu, seorang penyelenggara acara meneleponku.' },
+        { t: 19, en: 'Because I was going to do a speaking event, and she said, "I\'m really struggling with how to write about you."', id: 'Karena aku mau mengisi acara bicara, dan dia bilang, "Aku bingung banget gimana nulis profil tentangmu."' }
+      ]
+    }
+  ],
+
+  quickDict: {
+    awkward: { meaning: 'canggung', ipa: '/ˈɔːkwərd/', desc: 'Situasi yang membuatmu merasa tidak nyaman.', ex: 'Well, this is awkward.', exId: 'Wah, suasananya canggung.' },
+    honest: { meaning: 'jujur', ipa: '/ˈɑːnɪst/', desc: 'Huruf h tidak dibaca (onist). Sering dipakai: to be honest.', ex: 'To be honest, I\'m still upset.', exId: 'Jujur aja, aku masih kesal.' },
+    comfortable: { meaning: 'nyaman', ipa: '/ˈkʌmftərbəl/', desc: 'Baca 3 suku kata ala Amerika: kamf-ter-bel.', ex: 'I feel comfortable at home.', exId: 'Aku merasa nyaman di rumah.' },
+    trying: { meaning: 'berusaha / mencoba', ipa: '/ˈtraɪɪŋ/', desc: 'Bentuk -ing dari try. Sering diikuti to + Verb 1.', ex: 'He was just trying to get me home.', exId: 'Dia hanya berusaha membawaku pulang.' },
+    home: { meaning: 'rumah / pulang', ipa: '/hoʊm/', desc: 'Baca meluncur /hoʊm/ (houm). Langsung get home / go home tanpa to.', ex: 'I\'m on my way home.', exId: 'Aku lagi di jalan pulang.' },
+    listen: { meaning: 'mendengarkan', ipa: '/ˈlɪsən/', desc: 'Huruf t TIDAK dibaca (lisen).', ex: 'I didn\'t want to listen.', exId: 'Aku nggak mau mendengarkan.' },
+    important: { meaning: 'penting', ipa: '/ɪmˈpɔːrtənt/', desc: 'Sering dipakai untuk menekankan prioritas.', ex: 'Nothing is more important than family.', exId: 'Tidak ada yang lebih penting dari keluarga.' },
+    crowded: { meaning: 'ramai / penuh', ipa: '/ˈkraʊdɪd/', desc: 'Untuk tempat yang penuh orang. Huruf d ringan.', ex: 'It\'s always crowded outside.', exId: 'Di luar selalu ramai.' },
+    noisy: { meaning: 'berisik', ipa: '/ˈnɔɪzi/', desc: 's di tengah berbunyi z (noizi).', ex: 'It\'s too noisy outside.', exId: 'Di luar terlalu berisik.' },
+    depends: { meaning: 'tergantung', ipa: '/dɪˈpendz/', desc: 'Jangan lupa akhiran -s (/z/): it depends.', ex: 'It depends on the weather.', exId: 'Tergantung cuacanya.' },
+    messy: { meaning: 'berantakan', ipa: '/ˈmesi/', desc: 'Untuk kamar, meja, atau penampilan.', ex: 'My room is a bit messy.', exId: 'Kamarku agak berantakan.' },
+    usually: { meaning: 'biasanya', ipa: '/ˈjuːʒuəli/', desc: 'Kebiasaan rutin (beda dari always = selalu).', ex: 'I usually wake up early.', exId: 'Aku biasanya bangun pagi.' },
+    waiting: { meaning: 'menunggu', ipa: '/ˈweɪɾɪŋ/', desc: 'Wajib pakai I\'m di depan dan for jika ada objek.', ex: 'I\'m waiting for my friend.', exId: 'Aku lagi nunggu temanku.' },
+    grab: { meaning: 'ambil / beli cepat', ipa: '/ɡræb/', desc: 'Sangat natural ala native untuk beli kopi/makanan cepat.', ex: 'I want to grab some coffee.', exId: 'Aku mau beli kopi bentar.' },
+    charge: { meaning: 'mengecas', ipa: '/tʃɑːrdʒ/', desc: 'Selalu sebut perangkatnya: charge my phone.', ex: 'I need to charge my phone.', exId: 'Aku perlu ngecas HP-ku.' }
+  },
+
+  personas: [
+    {
+      id: 'clara',
+      name: 'Clara',
+      emoji: '👩🏻‍🏫',
+      accent: 'en-US',
+      bg: 'linear-gradient(155deg, #4b382a, #1f1916)',
+      bio: 'Teman ngobrol santai sehari-hari. Sabar & langsung koreksi tegas kalau grammar meleset.',
+      tags: ['Amerika', 'Sehari-hari'],
+      chatsCount: '12 rb',
+      greeting: 'Hi there! I\'m glad you said hello. How\'s your day going? Are you at home or at work right now?',
+      greetingId: 'Hai! Senang kamu nyapa. Gimana harimu? Kamu lagi di rumah atau di kantor sekarang?',
+      replies: [
+        'That makes sense! By the way, is it crowded or quiet outside right now?',
+        'Got it! Do you usually cook at home or order food nearby?',
+        'To be honest, I don\'t want to spend too much money on food either. What do you want to do later tonight?',
+        'Sounds good! Don\'t forget to charge your phone and rest later tonight.'
+      ]
+    },
+    {
+      id: 'tyler',
+      name: 'Tyler',
+      emoji: '🧑🏽‍🎤',
+      accent: 'en-US',
+      bg: 'linear-gradient(155deg, #59442d, #1a212b)',
+      bio: 'Bikin English-mu jago, santai ala anak muda California, no cap 😎',
+      tags: ['Slang', 'Gen Z'],
+      chatsCount: '10 rb',
+      greeting: 'Yo! What\'s up? I\'m about to grab some iced coffee nearby. What are you up to right now?',
+      greetingId: 'Yo! Apa kabar? Aku mau beli es kopi bentar di dekat sini. Kamu lagi ngapain sekarang?',
+      replies: [
+        'No worries, that\'s not a big deal at all. Wait—is your room clean or still a bit messy?',
+        'Haha I feel you! Sometimes I forget to charge my phone too. Are you on your way home?',
+        'Sounds good! Just chill at home and watch a movie later tonight.'
+      ]
+    },
+    {
+      id: 'alfie',
+      name: 'Alfie',
+      emoji: '🧑🏻‍🔧',
+      accent: 'en-GB',
+      bg: 'linear-gradient(155deg, #3f3832, #181a1f)',
+      bio: 'Mekanik sepeda santai, suka ngobrol soal rutinitas & benerin barang rusak 🚲',
+      tags: ['Inggris', 'Santai'],
+      chatsCount: '3,6 rb',
+      greeting: 'Hey mate! I\'m fixing a bike right now. Do you have anything broken at home that you need to fix?',
+      greetingId: 'Hai kawan! Aku lagi benerin sepeda nih. Ada barang rusak di rumah yang perlu kamu benerin?',
+      replies: [
+        'Oh no, that makes sense why you\'re a bit upset. When do you plan to fix it?',
+        'Hang on a second—is it wet outside where you are? It\'s always rainy here!',
+        'Take your time, mate. Grab a hot drink and rest when you get home.'
+      ]
+    },
+    {
+      id: 'sofia',
+      name: 'Sofia',
+      emoji: '👩🏻‍💼',
+      accent: 'en-US',
+      bg: 'linear-gradient(155deg, #2d3c4e, #16181f)',
+      bio: 'Resepsionis hotel ramah, pas buat latihan ngobrol sopan & tanya tempat 🏨',
+      tags: ['Travel', 'Sopan'],
+      chatsCount: '5,1 rb',
+      greeting: 'Welcome! Take your time. Are you looking for a quiet room or a place to grab food nearby?',
+      greetingId: 'Selamat datang! Santai aja. Kamu lagi nyari kamar yang sepi atau tempat makan di dekat sini?',
+      replies: [
+        'Of course! It\'s very quiet and comfortable here. Do you need anything else right now?',
+        'To be honest, the restaurant nearby is a bit expensive, so I recommend ordering something simple.',
+        'No worries at all! Let me know if you need help later tonight.'
+      ]
+    },
+    {
+      id: 'marco',
+      name: 'Marco',
+      emoji: '👨🏻‍🍳',
+      accent: 'en-US',
+      bg: 'linear-gradient(155deg, #543222, #1b1412)',
+      bio: 'Chef ceria, cocok buat latihan vocab makanan (salty, greasy, order food) 🍝',
+      tags: ['Makanan', 'Seru'],
+      chatsCount: '4,2 rb',
+      greeting: 'Ciao! Welcome to my kitchen! Are you hungry? Do you like salty food or something fresh?',
+      greetingId: 'Ciao! Selamat datang di dapurku! Laper? Kamu suka makanan asin atau yang segar?',
+      replies: [
+        'Aha! Don\'t worry, my food is never too greasy or too salty. Want to order something?',
+        'That makes sense! Cooking at home is cheaper. What do you usually eat at home?',
+        'Sounds good! Always take your time and enjoy your meal!'
+      ]
+    }
+  ]
+};
