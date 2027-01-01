@@ -1401,11 +1401,21 @@ html, body {
 
 .yt-frame {
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 16 / 9;
   border: none;
   border-radius: 16px;
   background: #000;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  display: block;
+}
+
+.yt-frame iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: none;
+  display: block;
 }
 
 /* Toast */
