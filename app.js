@@ -1143,6 +1143,8 @@
     function mountYt() {
       if (!document.getElementById('ytPlayerMount')) return;
       activeYtPlayer = new window.YT.Player('ytPlayerMount', {
+        width: '100%',
+        height: '100%',
         videoId: vid.ytId,
         playerVars: { rel: 0, modestbranding: 1, cc_load_policy: 1, playsinline: 1, origin: window.location.origin },
         events: {
