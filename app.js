@@ -1,0 +1,1427 @@
+(() => {
+  const DATA = window.SPEAK_DATA;
+  const STORAGE_KEY = 'speakdaily_state_v1';
+
+  const defaultState = {
+    activeTab: 'pelajaran',
+    activeDayId: 'day6',
+    streak: 2,
+    minutesDone: 1,
+    minutesGoal: 10,
+    completed: { day1: { morning: true }, day3: { morning: true }, day4: { morning: true }, day5: { morning: true } },
+    masteredWords: ['wake up', 'brush (my teeth)', 'take (a shower)', 'messy', 'crowded', 'right now'],
+    customWords: [],
+    customVideos: [],
+    lastVideoId: 'v1',
+    videoCategory: 'Semua',
+    videoSearch: '',
+    chatHistory: {},
+    weeklyDays: [true, false, false, true, false, false, false],
+    sessionsDone: 2,
+    profileName: 'Kamu',
+    levelCode: 'A2',
+    levelLabel: 'Dasar–Menengah',
+    ttsRate: 0.95,
+    geminiApiKey: ''
+  };
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+    } catch {
+      return { ...defaultState };
+    }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  // ==================== HELPERS ====================
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+
+  function addStudyMinutes(mins = 1) {
+    state.minutesDone = Math.min(99, state.minutesDone + mins);
+    const todayIdx = (new Date().getDay() + 6) % 7; // Mon=0..Sun=6
+    state.weeklyDays[todayIdx] = true;
+    saveState();
+    renderTopBar();
+  }
+
+  function speakText(text, lang = 'en-US', slow = false) {
+    if (!('speechSynthesis' in window)) {
+      showToast('Browser ini belum mendukung suara TTS.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang;
+    utter.rate = slow ? 0.68 : state.ttsRate;
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find((v) => v.lang === lang && /Google|Samantha|Microsoft|Natural/i.test(v.name))
+      || voices.find((v) => v.lang.startsWith(lang.slice(0, 2)));
+    if (preferred) utter.voice = preferred;
+    window.speechSynthesis.speak(utter);
+  }
+
+  let activeRecorderCleanup = null;
+
+  function startMicRecognition(lang, onResult, onEnd) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showToast('Mic tidak didukung di browser ini. Coba pakai Chrome.');
+      if (onEnd) onEnd();
+      return null;
+    }
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let mediaStream = null;
+    let recognizedText = '';
+    let finished = false;
+
+    const finishAll = (audioUrl) => {
+      if (finished) return;
+      finished = true;
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+      }
+      if (recognizedText) {
+        onResult(recognizedText, audioUrl);
+      } else if (audioUrl) {
+        onResult('(Suara terekam — putar di bawah untuk cek sendiri)', audioUrl);
+      }
+      if (onEnd) onEnd();
+    };
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+        mediaStream = stream;
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.start();
+      }).catch(() => {});
+    }
+
+    const rec = new SR();
+    rec.lang = lang || 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (e) => {
+      recognizedText = e.results[0][0].transcript;
+    };
+    rec.onerror = () => {
+      if (!recognizedText) showToast('Suara belum tertangkap jelas, coba ulang lebih dekat ke mic.');
+    };
+    rec.onend = () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          finishAll(url);
+        };
+        mediaRecorder.stop();
+      } else {
+        finishAll(null);
+      }
+    };
+    rec.start();
+    activeRecorderCleanup = () => {
+      try { rec.stop(); } catch {}
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        try { mediaRecorder.stop(); } catch {}
+      }
+      if (mediaStream) mediaStream.getTracks().forEach((t) => t.stop());
+    };
+    return rec;
+  }
+
+  function getAllVocab() {
+    const list = [];
+    DATA.days.forEach((d) => d.vocab.forEach((v) => list.push({ ...v, source: d.label })));
+    DATA.extraCollections.forEach((c) => c.words.forEach((v) => list.push({ ...v, source: c.title })));
+    state.customWords.forEach((v) => list.push({ ...v, source: 'Kata Sendiri' }));
+    return list;
+  }
+
+  function getActiveDay() {
+    return DATA.days.find((d) => d.id === state.activeDayId) || DATA.days[DATA.days.length - 1];
+  }
+
+  // ==================== STRICT GRAMMAR CHECKER ====================
+  function checkSentenceStrict(userRaw, exercise = null) {
+    const text = (userRaw || '').trim();
+    if (!text) return { grade: 'Salah', cls: 'grade-salah', notes: ['Kalimat masih kosong.'] };
+
+    const low = text.toLowerCase();
+    const notes = [];
+    let isWrong = false;
+    let isUnnatural = false;
+
+    if (/\bbecause\b.*\bso\b/.test(low)) {
+      isWrong = true;
+      notes.push('Jangan gabung "because" dan "so" dalam satu kalimat—pilih salah satu.');
+    }
+    if (/\bi\s+(waiting|finding|looking|working|eating|watching|cleaning|charging)\b/.test(low)) {
+      isWrong = true;
+      notes.push('Wajib pasang "I\'m" / "I am" sebelum Verb-ing (Kotak 2).');
+    }
+    if (/\bwaiting\s+(my|the|a|him|her|you)\b/.test(low)) {
+      isWrong = true;
+      notes.push('"wait" wajib pakai "for" kalau ada objek → "waiting for ...".');
+    }
+    if (/\bmassage\b/.test(low)) {
+      isWrong = true;
+      notes.push('"massage" artinya pijat! Pesan makanan = "order food".');
+    }
+    if (/\bfood\s+are\b/.test(low)) {
+      isWrong = true;
+      notes.push('"food" tak terhitung → pakai "the food is", bukan "are".');
+    }
+    if (/\bthe food\s+(too|really|very|so|salty|greasy|expensive|pricey)\b/.test(low)) {
+      isWrong = true;
+      notes.push('Hilang "is" sebelum kata sifat → "the food is ...".');
+    }
+    if (/\bbecause\s+(always|already|still|wet|noisy|crowded|quiet|too|really)\b/.test(low)) {
+      isWrong = true;
+      notes.push('Hilang subjek + be setelah "because" → wajib "because it\'s ...".');
+    }
+    if (/\bat home\s+is\b/.test(low) || /\bthis home\b/.test(low)) {
+      isWrong = true;
+      notes.push('Jangan jadikan "at home" subjek → mulai dengan "It\'s ... at home".');
+    }
+    if (/\bto\s*night\s+later\b/.test(low) || /\btonight\s+later\b/.test(low)) {
+      isWrong = true;
+      notes.push('Urutan kebalik → yang benar "later tonight" (tonight 1 kata).');
+    }
+    if (/\bspend\b.*\bfor\s+food\b/.test(low) || /\bover my money\b/.test(low)) {
+      isWrong = true;
+      notes.push('Polanya "spend too much money on food" (pakai "on", bukan "for").');
+    }
+    if (/\bgreazy\b/.test(low)) {
+      isWrong = true;
+      notes.push('Salah eja: yang benar "greasy" (pakai s).');
+    }
+    if (/\bbecausse\b/.test(low)) {
+      isWrong = true;
+      notes.push('Typo: yang benar "because" (s-nya satu).');
+    }
+    if (/\bhandphone\b/.test(low)) {
+      isUnnatural = true;
+      notes.push('Native Amerika bilang "phone", bukan "handphone".');
+    }
+    if (/\btake a bath\b/.test(low)) {
+      isUnnatural = true;
+      notes.push('Mandi harian di Amerika pakai "take a shower" (take a bath = berendam).');
+    }
+    if (/\b(take|get) a rest\b/.test(low)) {
+      isUnnatural = true;
+      notes.push('Cukup pakai "rest" atau "get some rest" (tanpa "a").');
+    }
+    if (/\bdont\b/.test(low)) {
+      isWrong = true;
+      notes.push('Kurang tanda petik: "don\'t".');
+    }
+
+    if (exercise) {
+      const missing = (exercise.keywords || []).filter((kw) => !low.includes(kw.toLowerCase()));
+      if (missing.length > 0 && !isWrong) {
+        // Check close similarity
+        const cleanUser = low.replace(/[^a-z0-9\s']/g, '').replace(/\s+/g, ' ').trim();
+        const cleanAns = exercise.ans.toLowerCase().replace(/[^a-z0-9\s']/g, '').replace(/\s+/g, ' ').trim();
+        if (cleanUser !== cleanAns) {
+          isWrong = true;
+          notes.push(`Bagian kunci yang belum pas/hilang: ${missing.map((k) => `"${k}"`).join(', ')}.`);
+        }
+      }
+    }
+
+    if (isWrong) return { grade: 'Salah', cls: 'grade-salah', notes };
+    if (isUnnatural) return { grade: 'Kurang natural', cls: 'grade-kurang', notes };
+    return { grade: 'Bener', cls: 'grade-bener', notes: ['Struktur & pilihan kata sudah tepat.'] };
+  }
+
+  function renderGaugeHtml(targetText, heardText, audioUrl = null) {
+    const cleanWord = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
+    const heardSet = new Set(heardText.split(/\s+/).map(cleanWord).filter(Boolean));
+    const origWords = targetText.split(/\s+/);
+    let hits = 0;
+    const spans = origWords.map((w) => {
+      const cw = cleanWord(w);
+      const ok = !cw || heardSet.has(cw);
+      if (ok && cw) hits++;
+      return `<span class="${ok ? 'gw-ok' : 'gw-fix'}">${esc(w)}</span>`;
+    }).join(' ');
+    const total = Math.max(1, origWords.filter((w) => cleanWord(w)).length);
+    const pct = Math.round((hits / total) * 100);
+    const arcLen = 220;
+    const offset = (arcLen * (1 - pct / 100)).toFixed(1);
+    return `
+      <div class="gauge-card">
+        <div class="muted" style="font-size:11.5px; margin-bottom:10px; text-align:left;">✨ Umpan balik pengucapan</div>
+        <div class="gauge-svg-wrap">
+          <svg viewBox="0 0 180 105" width="170" height="98">
+            <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#2c2c34" stroke-width="12" stroke-linecap="round" />
+            <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#ff7300" stroke-width="12" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${offset}" />
+          </svg>
+          <div class="gauge-pct">${pct}%</div>
+        </div>
+        <div class="gauge-words">${spans}</div>
+        <div class="muted" style="font-size:12px; margin-top:10px;">Terdengar: <em>"${esc(heardText)}"</em></div>
+        ${audioUrl ? `
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+            <div class="muted" style="font-size:11.5px; margin-bottom:6px;">🎧 Dengar rekaman suaramu:</div>
+            <audio controls src="${audioUrl}" style="width:100%; height:36px;"></audio>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function openWordLookup(rawWord, onBack) {
+    const clean = rawWord.toLowerCase().replace(/[^a-z']/g, '');
+    const dictHit = DATA.quickDict[clean];
+    const vocabHit = getAllVocab().find((v) => v.word.toLowerCase().includes(clean) && clean.length >= 3);
+    const info = dictHit || (vocabHit ? {
+      meaning: vocabHit.meaning,
+      ipa: vocabHit.ipa,
+      desc: vocabHit.tip || vocabHit.usage,
+      ex: vocabHit.ex || '',
+      exId: vocabHit.meaning
+    } : {
+      meaning: 'Ketuk tombol suara untuk melatih pelafalan',
+      ipa: '',
+      desc: 'Kata dari subtitle video. Kamu bisa simpan ke Kosakata untuk dilatih nanti.',
+      ex: rawWord,
+      exId: ''
+    });
+
+    const isSaved = state.customWords.some((x) => x.word.toLowerCase() === clean);
+    openModal('Arti Kata', `
+      <div class="word-popup-card">
+        <div class="word-popup-top">
+          <button class="bookmark-circle" id="wpSpeakBtn" type="button">🔊</button>
+          <div>
+            <div class="word-popup-word">${esc(clean || rawWord)}</div>
+            <div class="word-popup-meaning">${esc(info.meaning)}</div>
+            ${info.ipa ? `<div class="vocab-ipa" style="margin-top:4px;">${esc(info.ipa)}</div>` : ''}
+          </div>
+          <button class="bookmark-circle ${isSaved ? 'saved' : ''}" id="wpSaveBtn" type="button">🔖</button>
+        </div>
+        <p class="muted" style="font-size:13.5px; line-height:1.45; margin:8px 0;">${esc(info.desc)}</p>
+        ${info.ex ? `
+          <div class="word-popup-example">
+            <div style="font-weight:700; font-size:14.5px;">${esc(info.ex)}</div>
+            ${info.exId ? `<div class="muted" style="font-size:12.5px; margin-top:4px;">${esc(info.exId)}</div>` : ''}
+          </div>
+        ` : ''}
+      </div>
+      <button class="btn-primary-orange" id="wpBackBtn" type="button" style="margin-top:16px;">Lanjut</button>
+    `, 'Kamus');
+
+    $('wpSpeakBtn').onclick = () => speakText(clean || rawWord, 'en-US', false);
+    $('wpSaveBtn').onclick = () => {
+      if (!state.customWords.some((x) => x.word.toLowerCase() === clean)) {
+        state.customWords.unshift({ word: clean || rawWord, speak: clean || rawWord, meaning: info.meaning, ipa: info.ipa || '', tip: info.desc, usage: 'Disimpan dari Video', ex: info.ex || '' });
+        saveState();
+        $('wpSaveBtn').classList.add('saved');
+        showToast(`"${clean}" disimpan ke Kosakata!`);
+      } else {
+        showToast('Sudah tersimpan di Kosakata.');
+      }
+    };
+    $('wpBackBtn').onclick = () => { if (onBack) onBack(); else closeModal(); };
+  }
+
+  function openRoadmapModal() {
+    openModal('Rencana Belajarmu', `
+      <h2 style="margin:0 0 12px; font-size:20px; line-height:1.25;">Target bicara bahasa Inggris lebih natural dalam 30 hari</h2>
+      <div class="roadmap-card">
+        <svg viewBox="0 0 340 165" width="100%" height="165">
+          <defs>
+            <linearGradient id="rmGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8b7d72" />
+              <stop offset="100%" stop-color="#ff7300" />
+            </linearGradient>
+          </defs>
+          <path d="M 24 140 Q 95 110 150 92 T 292 34" fill="none" stroke="url(#rmGrad)" stroke-width="4" stroke-linecap="round" />
+          <circle cx="24" cy="140" r="6" fill="#a1a1aa" />
+          <text x="12" y="158" fill="#9a9aa6" font-size="10">Hari ini</text>
+          <circle cx="95" cy="112" r="6" fill="#b49078" />
+          <text x="72" y="132" fill="#e4e4e7" font-size="11" font-weight="700">2 Kotak</text>
+          <circle cx="178" cy="82" r="6" fill="#df884a" />
+          <text x="150" y="102" fill="#e4e4e7" font-size="11" font-weight="700">Anti-Medhok</text>
+          <rect x="246" y="12" width="76" height="54" rx="14" fill="#18120e" stroke="#ff7300" stroke-width="2" />
+          <text x="284" y="37" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">30</text>
+          <text x="284" y="53" fill="#ff851b" font-size="11" font-weight="700" text-anchor="middle">Hari</text>
+          <text x="284" y="84" fill="#ff851b" font-size="11" font-weight="700" text-anchor="middle">Lancar Harian</text>
+        </svg>
+      </div>
+      <div class="dark-card">
+        <div style="font-weight:800; font-size:15px; margin-bottom:6px;">📶 Level kamu: ${esc(state.levelCode)} (${esc(state.levelLabel)})</div>
+        <p class="muted" style="font-size:13px; margin:0; line-height:1.5;">Fokus saat ini: refleks pasang <b>I'm / is / It's</b>, pasangan kata ala native Amerika, dan latihan shadowing 5–10 menit tiap hari.</p>
+      </div>
+      <button class="btn-primary-orange" id="closeRoadmapBtn" type="button">Mulai rencanaku</button>
+    `);
+    $('closeRoadmapBtn').onclick = closeModal;
+  }
+
+  // ==================== MODAL ENGINE ====================
+  function openModal(title, html, rightText = '') {
+    $('modalTitle').textContent = title;
+    $('modalRight').textContent = rightText;
+    $('modalBody').innerHTML = html;
+    $('modalBackdrop').classList.remove('hidden');
+  }
+
+  let activeYtSyncTimer = null;
+  let activeYtPlayer = null;
+
+  function closeModal() {
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    if (activeRecorderCleanup) { activeRecorderCleanup(); activeRecorderCleanup = null; }
+    if (activeYtSyncTimer) { clearInterval(activeYtSyncTimer); activeYtSyncTimer = null; }
+    if (activeYtPlayer && activeYtPlayer.destroy) { try { activeYtPlayer.destroy(); } catch {} activeYtPlayer = null; }
+    $('modalBackdrop').classList.add('hidden');
+    $('modalBody').innerHTML = '';
+  }
+
+  $('modalCloseBtn').addEventListener('click', closeModal);
+  $('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target === $('modalBackdrop')) closeModal();
+  });
+
+  // ==================== RENDER TOP BAR & NAV ====================
+  function renderTopBar() {
+    const isProfile = state.activeTab === 'profil';
+    $('topBar').classList.toggle('hidden', isProfile);
+    $('streakCount').textContent = state.streak;
+    $('minutesDone').textContent = state.minutesDone;
+    $('minutesGoal').textContent = state.minutesGoal;
+    const ratio = Math.min(1, state.minutesDone / state.minutesGoal);
+    const circ = 87.96;
+    $('goalRingFg').style.strokeDashoffset = (circ * (1 - ratio)).toFixed(2);
+  }
+
+  function switchTab(tabId) {
+    state.activeTab = tabId;
+    saveState();
+    document.querySelectorAll('.tab-view').forEach((el) => el.classList.remove('active'));
+    const target = $(`tab-${tabId}`);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    renderTopBar();
+    if (tabId === 'pelajaran') renderPelajaran();
+    if (tabId === 'video') renderVideo();
+    if (tabId === 'chat') renderChatTab();
+    if (tabId === 'kosakata') renderKosakata();
+    if (tabId === 'profil') renderProfil();
+  }
+
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // ==================== GRAMMAR 2 KOTAK CHEATSHEET ====================
+  $('openGrammarCheatBtn').addEventListener('click', () => {
+    openModal('Rumus 2 Kotak + Trik It\'s', `
+      <div class="formula-box">
+        <strong>Kotak 1 — Ada AKSI biasa (mau, perlu, bawa, lupa)</strong><br/>
+        <span class="muted">NGGAK pakai am / is / are</span><br/>
+        • <code>I need to charge my phone.</code><br/>
+        • <code>I usually bring lunch to work.</code>
+      </div>
+      <div class="formula-box" style="border-color: rgba(74,163,255,0.45); background: rgba(74,163,255,0.1);">
+        <strong>Kotak 2 — Cuma SIFAT, TEMPAT, atau LAGI (-ing)</strong><br/>
+        <span class="muted">WAJIB pakai lem am / is / are</span><br/>
+        • <b>I → am (I'm):</b> <code>I'm waiting for my friend.</code> / <code>I'm at home.</code><br/>
+        • <b>1 benda / food / It → is:</b> <code>The food is salty.</code> / <code>My phone is broken.</code><br/>
+        • <b>Banyak benda → are:</b> <code>My shoes are wet.</code>
+      </div>
+      <div class="formula-box" style="border-color: rgba(166,120,255,0.45); background: rgba(166,120,255,0.1);">
+        <strong>Trik "Di luar / Di rumah / Di sini ..."</strong><br/>
+        Depannya WAJIB <b>It's</b>, tempat taruh di <b>belakang</b>:<br/>
+        • <code>It's wet outside.</code> <span class="muted">(bukan wet outside)</span><br/>
+        • <code>It's quiet at home.</code> <span class="muted">(bukan at home is quiet)</span><br/>
+        • <code>Because it's crowded, ...</code> <span class="muted">(jangan gabung so!)</span>
+      </div>
+    `, 'Cek 10 Detik');
+  });
+
+  // ==================== TAB 1: PELAJARAN ====================
+  function renderPelajaran() {
+    const day = getActiveDay();
+    const strip = $('dayStrip');
+    strip.innerHTML = DATA.days.map((d) => {
+      const done = state.completed[d.id] || {};
+      const pct = ((done.morning ? 1 : 0) + (done.speech ? 1 : 0) + (done.translate ? 1 : 0)) / 3 * 100;
+      return `
+        <button class="day-chip ${d.id === day.id ? 'active' : ''}" data-day="${d.id}" type="button">
+          <div class="day-chip-bar"><div class="day-chip-fill" style="width:${pct}%"></div></div>
+          <div class="day-chip-label">${esc(d.label)} · ${esc(d.type)}</div>
+        </button>
+      `;
+    }).join('');
+    strip.querySelectorAll('.day-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeDayId = btn.dataset.day;
+        saveState();
+        renderPelajaran();
+      });
+    });
+
+    $('mascotTip').innerHTML = esc(day.mascotTip);
+    $('heroTitle').textContent = day.title;
+    $('heroArtSub').textContent = `${day.label} (${day.type}) · ${day.vocab.length} Vocab + Rumus`;
+    $('speechCardTitle').textContent = `Shadowing ${day.label} (${day.shadowing.length} kalimat)`;
+    $('translateCardTitle').textContent = `Terjemah ${day.exercises.length} Kalimat + Koreksi`;
+    $('unitLabel').textContent = `${day.label} (${day.type})`;
+
+    const done = state.completed[day.id] || {};
+    $('nodeSpeech').className = `rail-node ring-blue ${done.speech ? 'done' : ''}`;
+    $('nodeSpeech').textContent = done.speech ? '✓' : '';
+    $('nodeTranslate').className = `rail-node ring-purple ${done.translate ? 'done' : ''}`;
+    $('nodeTranslate').textContent = done.translate ? '✓' : '';
+  }
+
+  // Morning Lesson Modal (Vocab + Rumus + Audio)
+  $('startMorningBtn').addEventListener('click', () => {
+    const day = getActiveDay();
+    const formulasHtml = day.formulas.map((f) => `
+      <div class="formula-box">
+        <strong>${esc(f.title)}</strong><br/>
+        <code>${esc(f.rule)}</code><br/>
+        <span class="muted">Contoh: ${esc(f.example)}</span>
+      </div>
+    `).join('');
+
+    const vocabHtml = day.vocab.map((v, i) => {
+      const mastered = state.masteredWords.includes(v.word);
+      return `
+        <div class="vocab-item-card">
+          <div class="vocab-item-top">
+            <div>
+              <div class="vocab-word">${i + 1}. ${esc(v.word)}</div>
+              <div class="vocab-ipa">${esc(v.ipa)}</div>
+            </div>
+            <div class="btn-audio-row">
+              <button class="btn-mini orange" data-speak="${esc(v.speak)}" type="button">🔊 US</button>
+              <button class="btn-mini" data-slow="${esc(v.speak)}" type="button">🐢</button>
+              <button class="btn-mini ${mastered ? 'orange' : ''}" data-master="${esc(v.word)}" type="button">${mastered ? '✓ Hafal' : '+ Hafal'}</button>
+            </div>
+          </div>
+          <div class="vocab-meaning"><strong>Arti:</strong> ${esc(v.meaning)}</div>
+          <div class="vocab-tip">🗣️ <strong>Anti-medhok:</strong> ${esc(v.tip)}</div>
+          <div class="vocab-example">
+            <strong>Pakai:</strong> ${esc(v.usage)}<br/>
+            <strong>Contoh:</strong> <em>${esc(v.ex)}</em>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    openModal(`${day.label} — Vocab & Rumus`, `
+      ${formulasHtml}
+      <h4 style="margin:14px 0 10px;">Daftar ${day.vocab.length} Vocab</h4>
+      ${vocabHtml}
+      <button class="btn-primary-orange" id="finishMorningBtn" type="button" style="margin-top:8px;">✓ Tandai Sesi Pagi Selesai</button>
+    `, `${day.vocab.length} kata`);
+
+    $('modalBody').querySelectorAll('[data-speak]').forEach((b) =>
+      b.addEventListener('click', () => speakText(b.dataset.speak, 'en-US', false))
+    );
+    $('modalBody').querySelectorAll('[data-slow]').forEach((b) =>
+      b.addEventListener('click', () => speakText(b.dataset.slow, 'en-US', true))
+    );
+    $('modalBody').querySelectorAll('[data-master]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const w = b.dataset.master;
+        if (state.masteredWords.includes(w)) {
+          state.masteredWords = state.masteredWords.filter((x) => x !== w);
+          b.textContent = '+ Hafal';
+          b.classList.remove('orange');
+        } else {
+          state.masteredWords.push(w);
+          b.textContent = '✓ Hafal';
+          b.classList.add('orange');
+        }
+        saveState();
+      })
+    );
+    $('finishMorningBtn').addEventListener('click', () => {
+      state.completed[day.id] = { ...(state.completed[day.id] || {}), morning: true };
+      addStudyMinutes(3);
+      renderPelajaran();
+      closeModal();
+      showToast(`${day.label} Sesi Pagi selesai! +3 menit`);
+    });
+  });
+
+  // Speech / Shadowing Modal
+  $('startSpeechBtn').addEventListener('click', () => {
+    const day = getActiveDay();
+    const cardsHtml = day.shadowing.map((s, idx) => `
+      <div class="vocab-item-card">
+        <div class="vocab-word" style="font-size:15.5px; line-height:1.4;">${idx + 1}. ${esc(s.en)}</div>
+        <div class="vocab-ipa" style="margin:6px 0;">${esc(s.ipa)}</div>
+        <div class="vocab-tip">🗣️ ${esc(s.tip)}</div>
+        <div class="btn-audio-row" style="margin-top:10px; flex-wrap:wrap;">
+          <button class="btn-mini orange" data-speak="${esc(s.en)}" type="button">🔊 Dengar (1x)</button>
+          <button class="btn-mini" data-slow="${esc(s.en)}" type="button">🐢 Pelan (0.7x)</button>
+          <button class="btn-mini" data-rec="${idx}" type="button">🎙️ Coba Ucapkan</button>
+        </div>
+        <div id="recResult-${idx}" style="margin-top:8px; font-size:12.5px;"></div>
+      </div>
+    `).join('');
+
+    openModal(`${day.label} — Shadowing`, `
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn-primary-orange" id="playAllShadowBtn" type="button" style="flex:1; padding:10px 14px; font-size:13.5px;">▶ Putar Semua Kalimat</button>
+        <button class="btn-outline" id="stopAllShadowBtn" type="button" style="padding:10px 14px; font-size:13.5px;">⏹ Stop</button>
+      </div>
+      <p class="muted" style="margin-top:0; font-size:12.5px;">Dengarkan semua dulu otomatis, baru klik <b>🎙️ Coba Ucapkan</b> di kalimat yang mau kamu shadowing.</p>
+      ${cardsHtml}
+      <button class="btn-primary-orange" id="finishSpeechBtn" type="button">✓ Selesai Shadowing</button>
+    `, 'US Audio');
+
+    $('playAllShadowBtn').onclick = () => {
+      const fullText = day.shadowing.map((s) => s.en).join('. ');
+      speakText(fullText, 'en-US', false);
+    };
+    $('stopAllShadowBtn').onclick = () => window.speechSynthesis && window.speechSynthesis.cancel();
+
+    $('modalBody').querySelectorAll('[data-speak]').forEach((b) =>
+      b.addEventListener('click', () => speakText(b.dataset.speak, 'en-US', false))
+    );
+    $('modalBody').querySelectorAll('[data-slow]').forEach((b) =>
+      b.addEventListener('click', () => speakText(b.dataset.slow, 'en-US', true))
+    );
+    $('modalBody').querySelectorAll('[data-rec]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.rec);
+        const target = day.shadowing[idx].en;
+        const out = $(`recResult-${idx}`);
+        b.textContent = '🔴 Mendengarkan...';
+        startMicRecognition('en-US', (heard, audioUrl) => {
+          out.innerHTML = renderGaugeHtml(target, heard, audioUrl);
+        }, () => { b.textContent = '🎙️ Coba Ucapkan'; });
+      });
+    });
+    $('finishSpeechBtn').addEventListener('click', () => {
+      state.completed[day.id] = { ...(state.completed[day.id] || {}), speech: true };
+      addStudyMinutes(3);
+      renderPelajaran();
+      closeModal();
+      showToast('Shadowing selesai! +3 menit');
+    });
+  });
+
+  // Translation Exercise Modal
+  $('startTranslateBtn').addEventListener('click', () => {
+    const day = getActiveDay();
+    const cheatHtml = day.vocab.map((v) => `<span class="tag-pill">${esc(v.word)} = ${esc(v.meaning)}</span>`).join(' ');
+    const itemsHtml = day.exercises.map((ex, i) => `
+      <div class="vocab-item-card">
+        <div style="font-size:14px; font-weight:600; margin-bottom:8px;">${i + 1}. ${esc(ex.id)}</div>
+        <input class="input-dark" id="trInput-${i}" type="text" placeholder="Tulis terjemahan Inggrisnya..." autocomplete="off" />
+        <div id="trFeedback-${i}" style="margin-top:8px; font-size:12.5px;"></div>
+      </div>
+    `).join('');
+
+    openModal(`${day.label} — Latihan Terjemah`, `
+      <details style="margin-bottom:12px;">
+        <summary style="cursor:pointer; font-size:13px; color:#ff9442; font-weight:700;">📖 Lirik Daftar Vocab ${day.label} (boleh buka!)</summary>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">${cheatHtml}</div>
+      </details>
+      ${itemsHtml}
+      <button class="btn-primary-orange" id="gradeAllBtn" type="button">Cek Jawaban Tegas</button>
+      <div id="gradeSummary" style="margin-top:12px; font-size:13.5px; text-align:center;"></div>
+    `, `${day.exercises.length} soal`);
+
+    $('gradeAllBtn').addEventListener('click', () => {
+      let bener = 0;
+      day.exercises.forEach((ex, i) => {
+        const val = $(`trInput-${i}`).value;
+        const res = checkSentenceStrict(val, ex);
+        if (res.grade === 'Bener') bener++;
+        $(`trFeedback-${i}`).innerHTML = `
+          <span class="grade-pill ${res.cls}">${res.grade}</span>
+          <div>${res.notes.map((n) => `• ${esc(n)}`).join('<br/>')}</div>
+          ${res.grade !== 'Bener' ? `<div style="margin-top:4px; color:#a1a1aa;"><strong>Benernya:</strong> ${esc(ex.ans)}</div>` : ''}
+        `;
+      });
+      $('gradeSummary').innerHTML = `<strong>Skor: ${bener} / ${day.exercises.length} Bener.</strong>`;
+      state.completed[day.id] = { ...(state.completed[day.id] || {}), translate: true };
+      state.sessionsDone += 1;
+      addStudyMinutes(4);
+      renderPelajaran();
+    });
+  });
+
+  $('unitSwitcherBtn').addEventListener('click', () => {
+    const html = DATA.days.map((d) => `
+      <button class="lesson-card" data-pick-day="${d.id}" type="button" style="width:100%; margin-bottom:10px; background:var(--surface);">
+        <div class="card-icon-circle" style="background:var(--orange-soft); color:var(--orange-bright); font-weight:800; font-size:14px;">${esc(d.label.replace('Hari ', 'H'))}</div>
+        <div class="card-meta">
+          <span class="card-kicker">${esc(d.type.toUpperCase())} · ${d.vocab.length} VOCAB</span>
+          <span class="card-title">${esc(d.title)}</span>
+        </div>
+      </button>
+    `).join('');
+    openModal('Pilih Hari Belajar', html);
+    $('modalBody').querySelectorAll('[data-pick-day]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.activeDayId = b.dataset.pickDay;
+        saveState();
+        renderPelajaran();
+        closeModal();
+      });
+    });
+  });
+
+  // ==================== TAB 2: VIDEO ====================
+  function getAllVideos() {
+    return [...state.customVideos, ...DATA.videos];
+  }
+
+  function renderVideo() {
+    const cats = ['Semua', 'Most viral', 'Movies & Cartoons', 'Learn English', 'Vlogs & Bloggers', 'TED & Ideas'];
+    $('videoCategoryChips').innerHTML = cats.map((c) => `
+      <button class="chip-btn ${state.videoCategory === c ? 'active' : ''}" data-cat="${esc(c)}" type="button">${esc(c)}</button>
+    `).join('');
+    $('videoCategoryChips').querySelectorAll('.chip-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.videoCategory = b.dataset.cat;
+        renderVideo();
+      });
+    });
+
+    const allVids = getAllVideos();
+    const lastVid = allVids.find((v) => v.id === state.lastVideoId) || allVids[0];
+    if (lastVid) {
+      $('continueWatchingCard').innerHTML = `
+        <div class="video-card large" data-vid="${esc(lastVid.id)}" style="max-width:240px;">
+          <div class="video-thumb">
+            <img src="https://img.youtube.com/vi/${esc(lastVid.ytId)}/hqdefault.jpg" alt="${esc(lastVid.title)}" />
+            <span class="thumb-speak">🎧 Lanjutkan</span>
+            <span class="thumb-dur">${esc(lastVid.duration)}</span>
+          </div>
+          <div class="video-title">${esc(lastVid.title)}</div>
+        </div>
+      `;
+    }
+
+    const q = state.videoSearch.trim().toLowerCase();
+    const filtered = allVids.filter((v) => {
+      const catOk = state.videoCategory === 'Semua' || v.category === state.videoCategory;
+      const qOk = !q || v.title.toLowerCase().includes(q) || v.category.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+
+    const groups = state.videoCategory === 'Semua'
+      ? ['Most viral', 'Movies & Cartoons', 'Learn English', 'Vlogs & Bloggers', 'TED & Ideas']
+      : [state.videoCategory];
+
+    const sectionsHtml = groups.map((g) => {
+      const items = filtered.filter((v) => v.category === g);
+      if (!items.length) return '';
+      const emoji = { 'Most viral': '🔥', 'Movies & Cartoons': '🎬', 'Learn English': '📚', 'Vlogs & Bloggers': '🤳', 'TED & Ideas': '💡' }[g] || '🎬';
+      return `
+        <div class="section-block">
+          <div class="section-header">
+            <h3>${emoji} ${esc(g)}</h3>
+          </div>
+          <div class="video-row">
+            ${items.map((v) => `
+              <div class="video-card" data-vid="${esc(v.id)}">
+                <div class="video-thumb">
+                  <img src="https://img.youtube.com/vi/${esc(v.ytId)}/hqdefault.jpg" alt="${esc(v.title)}" />
+                  <span class="thumb-level">${esc(v.level)}</span>
+                  ${v.speakTag ? '<span class="thumb-speak">🎙️ Bicara</span>' : ''}
+                  <span class="thumb-dur">${esc(v.duration)}</span>
+                </div>
+                <div class="video-title">${esc(v.title)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    $('videoSectionsContainer').innerHTML = sectionsHtml || '<p class="muted">Tidak ada video yang cocok.</p>';
+
+    document.querySelectorAll('[data-vid]').forEach((card) => {
+      card.addEventListener('click', () => openVideoPlayer(card.dataset.vid));
+    });
+  }
+
+  function openVideoPlayer(vidId) {
+    const vid = getAllVideos().find((v) => v.id === vidId);
+    if (!vid) return;
+    state.lastVideoId = vid.id;
+    addStudyMinutes(2);
+
+    const lines = (vid.transcript && vid.transcript.length)
+      ? vid.transcript
+      : [{ t: 0, en: 'Putar video YouTube di atas. Tambahkan transkrip dari tombol "+ Tambah URL" untuk subtitle sinkron.', id: '' }];
+
+    let activeIdx = 0;
+    let showSub = true;
+    let slowMode = false;
+    let isYtPlaying = false;
+
+    openModal('Tonton & Shadowing', `
+      <div class="yt-frame" id="ytPlayerMount"></div>
+      <p class="muted" style="margin:0 0 10px; font-size:12px;">💡 Putar video YouTube di atas—subtitle otomatis mengikuti video! Ketuk kata untuk arti, atau pencet <b>🎙️ Shadow</b> untuk rekam &amp; dengar suaramu.</p>
+      <div class="transcript-list" id="ytTranscriptList"></div>
+      <div id="ytShadowResult"></div>
+      <div class="video-control-bar">
+        <button class="vc-btn" id="vcSpeedBtn" type="button"><span>⏱️</span><span id="vcSpeedLabel">1.0x</span></button>
+        <button class="vc-btn active" id="vcSubBtn" type="button"><span>💬</span><span>Subtitle</span></button>
+        <div class="vc-play-group">
+          <button class="vc-btn" id="vcPrevBtn" type="button"><span>‹</span></button>
+          <button class="vc-play-main" id="vcPlayBtn" type="button">▶</button>
+          <button class="vc-btn" id="vcNextBtn" type="button"><span>›</span></button>
+        </div>
+        <button class="vc-btn" id="vcShadowBtn" type="button"><span>🎙️</span><span>Shadow</span></button>
+      </div>
+    `, vid.duration);
+
+    function renderTranscript() {
+      const container = $('ytTranscriptList');
+      if (!container) return;
+      container.innerHTML = lines.map((line, i) => {
+        const timeTag = typeof line.t === 'number' ? `${Math.floor(line.t / 60)}:${String(line.t % 60).padStart(2, '0')}` : '';
+        if (i !== activeIdx) {
+          return `<div class="transcript-line" data-line="${i}"><span class="muted" style="font-size:11px; margin-right:6px;">${timeTag}</span>${esc(line.en)}</div>`;
+        }
+        const wordsHtml = line.en.split(' ').map((w, wi) =>
+          `<span class="t-word ${wi === 0 ? 'hl' : ''}" data-tap-word="${esc(w)}">${esc(w)}</span>`
+        ).join(' ');
+        const isSaved = state.customWords.some((x) => x.word === line.en);
+        return `
+          <div class="transcript-line active" data-line="${i}">
+            <div style="flex:1;">
+              <div class="transcript-en">${wordsHtml}</div>
+              ${showSub && line.id ? `<div class="transcript-id">${esc(line.id)}</div>` : ''}
+            </div>
+            <button class="bookmark-circle ${isSaved ? 'saved' : ''}" id="saveLineBtn" type="button" title="Simpan kalimat">🔖</button>
+          </div>
+        `;
+      }).join('');
+
+      const activeCard = container.querySelector('.transcript-line.active');
+      if (activeCard) activeCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+      container.querySelectorAll('[data-line]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-tap-word]') || e.target.closest('#saveLineBtn')) return;
+          activeIdx = Number(el.dataset.line);
+          $('ytShadowResult').innerHTML = '';
+          if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
+            activeYtPlayer.seekTo(lines[activeIdx].t, true);
+            activeYtPlayer.playVideo();
+          }
+          renderTranscript();
+        });
+      });
+
+      container.querySelectorAll('[data-tap-word]').forEach((wEl) => {
+        wEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (activeYtPlayer && activeYtPlayer.pauseVideo) activeYtPlayer.pauseVideo();
+          openWordLookup(wEl.dataset.tapWord, () => openVideoPlayer(vidId));
+        });
+      });
+
+      const saveBtn = $('saveLineBtn');
+      if (saveBtn) {
+        saveBtn.onclick = (e) => {
+          e.stopPropagation();
+          const cur = lines[activeIdx];
+          if (!state.customWords.some((x) => x.word === cur.en)) {
+            state.customWords.unshift({ word: cur.en, speak: cur.en, meaning: cur.id || 'Kalimat dari YouTube', ipa: '', tip: 'Disimpan dari subtitle YouTube.', usage: vid.title, ex: '' });
+            saveState();
+            showToast('Kalimat disimpan ke Kosakata!');
+            renderTranscript();
+          }
+        };
+      }
+    }
+
+    function initYouTubePlayer() {
+      if (window.YT && window.YT.Player) {
+        activeYtPlayer = new window.YT.Player('ytPlayerMount', {
+          videoId: vid.ytId,
+          playerVars: { rel: 0, modestbranding: 1, cc_load_policy: 1, playsinline: 1 },
+          events: {
+            onStateChange: (e) => {
+              isYtPlaying = e.data === window.YT.PlayerState.PLAYING;
+              if ($('vcPlayBtn')) $('vcPlayBtn').textContent = isYtPlaying ? '⏸' : '▶';
+            }
+          }
+        });
+        activeYtSyncTimer = setInterval(() => {
+          if (!activeYtPlayer || !activeYtPlayer.getCurrentTime) return;
+          const now = activeYtPlayer.getCurrentTime();
+          let matched = 0;
+          for (let i = 0; i < lines.length; i++) {
+            if (typeof lines[i].t === 'number' && now >= lines[i].t - 0.3) matched = i;
+          }
+          if (matched !== activeIdx) {
+            activeIdx = matched;
+            renderTranscript();
+          }
+        }, 300);
+      } else {
+        $('ytPlayerMount').innerHTML = `<iframe class="yt-frame" src="https://www.youtube.com/embed/${esc(vid.ytId)}?rel=0&cc_load_policy=1" allowfullscreen></iframe>`;
+      }
+    }
+
+    $('vcSpeedBtn').onclick = () => {
+      slowMode = !slowMode;
+      $('vcSpeedLabel').textContent = slowMode ? '0.75x' : '1.0x';
+      $('vcSpeedBtn').classList.toggle('active', slowMode);
+      if (activeYtPlayer && activeYtPlayer.setPlaybackRate) {
+        activeYtPlayer.setPlaybackRate(slowMode ? 0.75 : 1);
+      }
+    };
+    $('vcSubBtn').onclick = () => {
+      showSub = !showSub;
+      $('vcSubBtn').classList.toggle('active', showSub);
+      renderTranscript();
+    };
+    $('vcPrevBtn').onclick = () => {
+      activeIdx = (activeIdx - 1 + lines.length) % lines.length;
+      $('ytShadowResult').innerHTML = '';
+      if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
+        activeYtPlayer.seekTo(lines[activeIdx].t, true);
+      }
+      renderTranscript();
+    };
+    $('vcNextBtn').onclick = () => {
+      activeIdx = (activeIdx + 1) % lines.length;
+      $('ytShadowResult').innerHTML = '';
+      if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
+        activeYtPlayer.seekTo(lines[activeIdx].t, true);
+      }
+      renderTranscript();
+    };
+    $('vcPlayBtn').onclick = () => {
+      if (!activeYtPlayer) return;
+      if (isYtPlaying) activeYtPlayer.pauseVideo();
+      else activeYtPlayer.playVideo();
+    };
+    $('vcShadowBtn').onclick = () => {
+      if (activeYtPlayer && activeYtPlayer.pauseVideo) activeYtPlayer.pauseVideo();
+      const target = lines[activeIdx].en;
+      $('vcShadowBtn').innerHTML = '<span>🔴</span><span>Rekam...</span>';
+      startMicRecognition('en-US', (heard, audioUrl) => {
+        $('ytShadowResult').innerHTML = renderGaugeHtml(target, heard, audioUrl);
+        $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, () => {
+        if ($('vcShadowBtn')) $('vcShadowBtn').innerHTML = '<span>🎙️</span><span>Shadow</span>';
+      });
+    };
+
+    renderTranscript();
+    initYouTubePlayer();
+  }
+
+  $('addCustomVideoBtn').addEventListener('click', () => {
+    openModal('Tambah Video YouTube', `
+      <p class="muted" style="margin-top:0; font-size:12.5px;">Tempel link YouTube + (opsional) copy-paste transkrip dari tombol <b>"Show transcript"</b> di YouTube biar subtitle-nya langsung sinkron!</p>
+      <input class="input-dark" id="ytUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." style="margin-bottom:10px;" />
+      <input class="input-dark" id="ytTitleInput" type="text" placeholder="Judul video (opsional)" style="margin-bottom:10px;" />
+      <textarea class="textarea-dark" id="ytTranscriptInput" rows="5" placeholder="Opsional — tempel transkrip YouTube di sini, contoh:&#10;0:05&#10;Hello everyone, welcome back.&#10;0:10&#10;Today we are talking about..." style="margin-bottom:14px;"></textarea>
+      <button class="btn-primary-orange" id="saveYtBtn" type="button">Simpan Video</button>
+    `);
+    $('saveYtBtn').addEventListener('click', () => {
+      const url = $('ytUrlInput').value.trim();
+      const match = url.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      if (!match) { showToast('Link YouTube tidak valid.'); return; }
+      const title = $('ytTitleInput').value.trim() || 'Video Latihan Sendiri';
+      const rawTr = $('ytTranscriptInput').value.trim();
+      const parsed = [];
+      if (rawTr) {
+        const rawLines = rawTr.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        let curT = 0;
+        for (const l of rawLines) {
+          const tm = l.match(/^(\d+):(\d{2})(?:\s+(.*))?$/);
+          if (tm) {
+            curT = Number(tm[1]) * 60 + Number(tm[2]);
+            if (tm[3]) parsed.push({ t: curT, en: tm[3].trim(), id: '' });
+          } else {
+            parsed.push({ t: curT, en: l, id: '' });
+            curT += 5;
+          }
+        }
+      }
+      const newVid = { id: 'custom-' + Date.now(), ytId: match[1], title, category: 'Learn English', level: 'Kustom', duration: 'YT', speakTag: true, transcript: parsed };
+      state.customVideos.unshift(newVid);
+      state.lastVideoId = newVid.id;
+      saveState();
+      closeModal();
+      renderVideo();
+      showToast('Video berhasil ditambahkan!');
+    });
+  });
+
+  $('videoSearchFab').addEventListener('click', () => {
+    openModal('Cari Video', `
+      <input class="input-dark" id="vidSearchInput" type="text" value="${esc(state.videoSearch)}" placeholder="Ketik kata kunci (mis. Zootopia, TED, Daily)..." />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-primary-orange" id="applySearchBtn" type="button">Cari</button>
+        <button class="btn-outline" id="clearSearchBtn" type="button" style="min-width:90px;">Reset</button>
+      </div>
+    `);
+    $('applySearchBtn').addEventListener('click', () => {
+      state.videoSearch = $('vidSearchInput').value;
+      closeModal();
+      renderVideo();
+    });
+    $('clearSearchBtn').addEventListener('click', () => {
+      state.videoSearch = '';
+      closeModal();
+      renderVideo();
+    });
+  });
+
+  // ==================== TAB 3: CHAT ====================
+  function renderChatTab() {
+    const clara = DATA.personas[0];
+    const hist = state.chatHistory[clara.id];
+    const lastText = hist && hist.length ? hist[hist.length - 1].text : clara.greeting;
+
+    $('recentChatCard').innerHTML = `
+      <div class="avatar-circle-md">${clara.emoji}</div>
+      <div class="recent-chat-body">
+        <div class="recent-chat-top">
+          <strong>${esc(clara.name)}</strong>
+          <span class="muted" style="font-size:11.5px;">Hari ini</span>
+        </div>
+        <div class="recent-chat-msg">${esc(lastText)}</div>
+      </div>
+    `;
+    $('recentChatCard').onclick = () => openChatSession(clara.id);
+
+    $('personaGrid').innerHTML = DATA.personas.slice(1).map((p) => `
+      <div class="persona-card" data-persona="${esc(p.id)}">
+        <div class="persona-cover" style="background:${p.bg};">${p.emoji}</div>
+        <div class="persona-info">
+          <div class="persona-name">${esc(p.name)}</div>
+          <div class="persona-bio">${esc(p.bio)}</div>
+          <div class="persona-tags">
+            ${p.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join('')}
+            <span class="tag-pill">💬 ${esc(p.chatsCount)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    $('personaGrid').querySelectorAll('.persona-card').forEach((card) => {
+      card.addEventListener('click', () => openChatSession(card.dataset.persona));
+    });
+  }
+
+  function openChatSession(personaId) {
+    const p = DATA.personas.find((x) => x.id === personaId);
+    if (!p) return;
+    if (!state.chatHistory[p.id] || !state.chatHistory[p.id].length) {
+      state.chatHistory[p.id] = [{ role: 'ai', text: p.greeting, idText: p.greetingId }];
+      saveState();
+    }
+
+    openModal(`${p.emoji} ${p.name}`, `
+      <div class="chat-wrap">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-composer">
+          <button class="btn-mini" id="chatMicBtn" type="button" title="Bicara">🎙️</button>
+          <input class="input-dark" id="chatInput" type="text" placeholder="Balas pakai bahasa Inggris..." autocomplete="off" />
+          <button class="btn-mini orange" id="chatSendBtn" type="button">Kirim</button>
+        </div>
+      </div>
+    `, state.geminiApiKey ? 'Gemini AI' : 'Gratis');
+
+    function renderMsgs() {
+      const msgs = state.chatHistory[p.id];
+      const box = $('chatMessages');
+      box.innerHTML = msgs.map((m, i) => `
+        <div class="bubble ${m.role}">
+          <div>${esc(m.text)}</div>
+          ${m.role === 'ai' ? `
+            <div style="margin-top:6px; display:flex; gap:6px;">
+              <button class="btn-mini" data-chat-speak="${i}" type="button">🔊</button>
+              ${m.idText ? `<button class="btn-mini" data-chat-tr="${i}" type="button">🇮🇩 Arti</button>` : ''}
+            </div>
+            <div id="chatTr-${i}" class="muted" style="font-size:12px; margin-top:4px; display:none;">${esc(m.idText || '')}</div>
+          ` : ''}
+          ${m.feedback ? `<div class="bubble-feedback">${esc(m.feedback)}</div>` : ''}
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+      box.querySelectorAll('[data-chat-speak]').forEach((b) =>
+        b.addEventListener('click', () => speakText(msgs[Number(b.dataset.chatSpeak)].text, p.accent, false))
+      );
+      box.querySelectorAll('[data-chat-tr]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const el = $(`chatTr-${b.dataset.chatTr}`);
+          el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        })
+      );
+    }
+
+    async function sendMsg() {
+      const inp = $('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+
+      const check = checkSentenceStrict(text);
+      const fb = check.grade === 'Bener' ? null : `[${check.grade}] ${check.notes[0]}`;
+      state.chatHistory[p.id].push({ role: 'user', text, feedback: fb });
+      saveState();
+      renderMsgs();
+      addStudyMinutes(1);
+
+      if (state.geminiApiKey) {
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                role: 'user',
+                parts: [{ text: `You are ${p.name} (${p.bio}). Reply naturally in 1-2 short everyday English sentences to: "${text}". Keep it simple for an A2-B1 learner.` }]
+              }]
+            })
+          });
+          const json = await resp.json();
+          const aiText = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (aiText) {
+            state.chatHistory[p.id].push({ role: 'ai', text: aiText });
+            saveState();
+            renderMsgs();
+            return;
+          }
+        } catch {}
+      }
+
+      const userTurns = state.chatHistory[p.id].filter((m) => m.role === 'user').length;
+      const reply = p.replies[(userTurns - 1) % p.replies.length];
+      setTimeout(() => {
+        state.chatHistory[p.id].push({ role: 'ai', text: reply });
+        saveState();
+        renderMsgs();
+      }, 350);
+    }
+
+    $('chatSendBtn').addEventListener('click', sendMsg);
+    $('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMsg(); });
+    $('chatMicBtn').addEventListener('click', () => {
+      $('chatMicBtn').textContent = '🔴';
+      startMicRecognition('en-US', (heard) => {
+        $('chatInput').value = heard;
+      }, () => { $('chatMicBtn').textContent = '🎙️'; });
+    });
+
+    renderMsgs();
+  }
+
+  // ==================== TAB 4: KOSAKATA ====================
+  function renderKosakata() {
+    const mastered = state.masteredWords.length;
+    const cols = [
+      { label: '7 Des', val: 0 },
+      { label: '14 Des', val: 13 },
+      { label: '21 Des', val: 27 },
+      { label: 'Kini', val: mastered, now: true }
+    ];
+    $('vocabProgressGrid').innerHTML = cols.map((c) => `
+      <div>
+        <div class="prog-col-num">${c.val}</div>
+        <div class="prog-col-bar"><div class="prog-col-fill" style="width:${Math.min(100, (c.val / 69) * 100)}%"></div></div>
+        <div class="prog-col-label ${c.now ? 'now' : ''}">${c.label}</div>
+      </div>
+    `).join('');
+
+    const colCards = [
+      ...DATA.days.map((d) => ({ id: d.id, emoji: '📘', title: `${d.label}: ${d.type}`, count: d.vocab.length, level: 'Harian', words: d.vocab })),
+      ...DATA.extraCollections.map((c) => ({ id: c.id, emoji: c.emoji, title: c.title, count: c.words.length, level: c.level, words: c.words })),
+      ...(state.customWords.length ? [{ id: 'custom', emoji: '⭐', title: 'Kata Sendiri', count: state.customWords.length, level: 'Kustom', words: state.customWords }] : [])
+    ];
+
+    $('collectionGrid').innerHTML = colCards.map((c) => `
+      <div class="collection-card" data-col="${esc(c.id)}">
+        <div class="collection-top">
+          <span class="collection-emoji">${c.emoji}</span>
+          <span class="collection-plus">+</span>
+        </div>
+        <div>
+          <div class="collection-title">${esc(c.title)}</div>
+          <div class="collection-meta">
+            <span>${c.count} kata</span>
+            <span class="badge-mini">${esc(c.level)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    $('collectionGrid').querySelectorAll('.collection-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const found = colCards.find((x) => x.id === card.dataset.col);
+        if (found) openSwipeDeck(found.title, found.words);
+      });
+    });
+  }
+
+  function openSwipeDeck(title, words) {
+    let idx = 0;
+    let flipped = false;
+    const deck = [...words];
+
+    function renderCard() {
+      const w = deck[idx];
+      if (!w) {
+        openModal(title, `
+          <div class="flashcard-stage">
+            <div style="font-size:46px;">🎉</div>
+            <h3>Deck selesai!</h3>
+            <p class="muted">Kamu udah mengulas ${deck.length} kata.</p>
+            <button class="btn-primary-orange" id="closeDeckBtn" type="button">Selesai</button>
+          </div>
+        `);
+        $('closeDeckBtn').addEventListener('click', () => { addStudyMinutes(2); closeModal(); renderKosakata(); });
+        return;
+      }
+      openModal(title, `
+        <div class="flashcard-stage">
+          <div class="flashcard" id="flashcardBox">
+            <div class="vocab-word" style="font-size:24px;">${esc(w.word)}</div>
+            <div class="vocab-ipa" style="margin-top:6px;">${esc(w.ipa || '')}</div>
+            <button class="btn-mini orange" id="fcSpeakBtn" type="button" style="margin-top:12px;">🔊 Dengar US</button>
+            ${flipped ? `
+              <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px; width:100%;">
+                <div style="font-size:17px; font-weight:700; margin-bottom:6px;">${esc(w.meaning)}</div>
+                <div class="vocab-tip">🗣️ ${esc(w.tip || '-')}</div>
+                <div class="vocab-example"><em>${esc(w.ex || '')}</em></div>
+              </div>
+            ` : `<p class="muted" style="margin-top:24px; font-size:12.5px;">Ketuk kartu untuk lihat arti & tips anti-medhok</p>`}
+          </div>
+          <div class="flashcard-actions">
+            <button class="btn-outline" id="fcAgainBtn" type="button">← Ulang Nanti</button>
+            <button class="btn-primary-orange" id="fcKnowBtn" type="button">Hafal →</button>
+          </div>
+        </div>
+      `, `${idx + 1}/${deck.length}`);
+
+      $('fcSpeakBtn').addEventListener('click', (e) => { e.stopPropagation(); speakText(w.speak || w.word, 'en-US', false); });
+      $('flashcardBox').addEventListener('click', () => { flipped = !flipped; renderCard(); });
+      $('fcAgainBtn').addEventListener('click', () => { flipped = false; idx++; renderCard(); });
+      $('fcKnowBtn').addEventListener('click', () => {
+        if (!state.masteredWords.includes(w.word)) {
+          state.masteredWords.push(w.word);
+          saveState();
+        }
+        flipped = false;
+        idx++;
+        renderCard();
+      });
+    }
+    renderCard();
+  }
+
+  $('challengeSwipeBtn').addEventListener('click', () => openSwipeDeck('Tantangan Geser', getAllVocab().slice(0, 14)));
+
+  $('challengeSpeakBtn').addEventListener('click', () => {
+    const words = getAllVocab().sort(() => Math.random() - 0.5).slice(0, 6);
+    let idx = 0;
+    function renderSpeak() {
+      const w = words[idx];
+      if (!w) {
+        openModal('Tantangan Bicara', `<div class="flashcard-stage"><h3>Selesai!</h3><button class="btn-primary-orange" id="doneSpk" type="button">Tutup</button></div>`);
+        $('doneSpk').onclick = () => { addStudyMinutes(2); closeModal(); };
+        return;
+      }
+      openModal('Tantangan Bicara', `
+        <div class="flashcard-stage">
+          <div class="flashcard" style="cursor:default;">
+            <div class="vocab-word" style="font-size:24px;">${esc(w.speak || w.word)}</div>
+            <div class="vocab-ipa" style="margin-top:6px;">${esc(w.ipa || '')}</div>
+            <div class="vocab-meaning">${esc(w.meaning)}</div>
+            <div class="vocab-tip" style="width:100%;">🗣️ ${esc(w.tip || '')}</div>
+            <div class="btn-audio-row" style="margin-top:12px;">
+              <button class="btn-mini orange" id="spkListen" type="button">🔊 Contoh US</button>
+              <button class="btn-mini" id="spkMic" type="button">🎙️ Ucapkan</button>
+            </div>
+            <div id="spkOut" style="margin-top:12px; font-size:13px;"></div>
+          </div>
+          <button class="btn-primary-orange" id="spkNext" type="button">Lanjut →</button>
+        </div>
+      `, `${idx + 1}/${words.length}`);
+      $('spkListen').onclick = () => speakText(w.speak || w.word, 'en-US', false);
+      $('spkMic').onclick = () => {
+        $('spkMic').textContent = '🔴 Mendengarkan...';
+        startMicRecognition('en-US', (heard, audioUrl) => {
+          $('spkOut').innerHTML = renderGaugeHtml(w.speak || w.word, heard, audioUrl);
+        }, () => { $('spkMic').textContent = '🎙️ Ucapkan'; });
+      };
+      $('spkNext').onclick = () => { idx++; renderSpeak(); };
+    }
+    renderSpeak();
+  });
+
+  $('challengeSprintBtn').addEventListener('click', () => {
+    const pool = getAllVocab();
+    const qs = [...pool].sort(() => Math.random() - 0.5).slice(0, 7);
+    let idx = 0;
+    let score = 0;
+
+    function renderQ() {
+      const item = qs[idx];
+      if (!item) {
+        openModal('Hasil Lari Cepat', `
+          <div class="flashcard-stage">
+            <div style="font-size:48px;">🏃</div>
+            <h3>Skor: ${score} / ${qs.length}</h3>
+            <button class="btn-primary-orange" id="endSprint" type="button">Selesai</button>
+          </div>
+        `);
+        $('endSprint').onclick = () => { addStudyMinutes(2); closeModal(); renderKosakata(); };
+        return;
+      }
+      const wrongs = pool.filter((x) => x.word !== item.word).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [item, ...wrongs].sort(() => Math.random() - 0.5);
+
+      openModal('Lari Cepat (Kuis)', `
+        <div class="flashcard" style="min-height:150px; margin-bottom:14px; cursor:default;">
+          <div class="muted" style="font-size:12px; margin-bottom:6px;">Apa bahasa Inggrisnya?</div>
+          <div style="font-size:20px; font-weight:800;">${esc(item.meaning)}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${opts.map((o) => `<button class="btn-outline" data-opt="${esc(o.word)}" type="button">${esc(o.word)}</button>`).join('')}
+        </div>
+      `, `${idx + 1}/${qs.length}`);
+
+      $('modalBody').querySelectorAll('[data-opt]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (b.dataset.opt === item.word) {
+            score++;
+            showToast('Bener!');
+          } else {
+            showToast(`Salah — yang bener: ${item.word}`);
+          }
+          idx++;
+          renderQ();
+        });
+      });
+    }
+    renderQ();
+  });
+
+  $('addCustomWordBtn').addEventListener('click', () => {
+    openModal('Tambah Kata Sendiri', `
+      <input class="input-dark" id="cwWord" placeholder="Kata Inggris (mis. run out of ___)" style="margin-bottom:10px;" />
+      <input class="input-dark" id="cwMeaning" placeholder="Arti bahasa Indonesia (mis. kehabisan)" style="margin-bottom:10px;" />
+      <input class="input-dark" id="cwEx" placeholder="Contoh kalimat (opsional)" style="margin-bottom:14px;" />
+      <button class="btn-primary-orange" id="saveCwBtn" type="button">Simpan ke Koleksi</button>
+    `);
+    $('saveCwBtn').onclick = () => {
+      const word = $('cwWord').value.trim();
+      const meaning = $('cwMeaning').value.trim();
+      if (!word || !meaning) { showToast('Isi kata & artinya dulu.'); return; }
+      state.customWords.unshift({ word, speak: word.replace(/[()_]/g, ''), meaning, ipa: '', tip: 'Latih pelafalan pakai tombol suara US.', usage: 'Kata pilihan sendiri.', ex: $('cwEx').value.trim() });
+      saveState();
+      closeModal();
+      renderKosakata();
+      showToast('Kata baru tersimpan!');
+    };
+  });
+
+  // ==================== TAB 5: PROFIL ====================
+  function renderProfil() {
+    $('profileName').textContent = state.profileName;
+    $('profileLevelBadge').textContent = state.levelCode;
+    $('profileLevelText').textContent = state.levelLabel;
+    const activeDays = state.weeklyDays.filter(Boolean).length;
+    $('weeklyCountText').textContent = `${activeDays} dari 7 hari`;
+
+    const letters = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    $('weekDaysRow').innerHTML = letters.map((l, i) => {
+      const done = state.weeklyDays[i];
+      const isToday = i === todayIdx;
+      return `
+        <div class="week-day">
+          <div class="week-circle ${done ? 'done' : isToday ? 'today' : ''}">
+            ${done ? '✓' : isToday ? '🔥' : ''}
+          </div>
+          <span class="week-letter ${isToday ? 'today' : ''}">${l}</span>
+        </div>
+      `;
+    }).join('');
+
+    $('statTotalWords').textContent = `${getAllVocab().length} kata`;
+    $('statMasteredWords').textContent = `${state.masteredWords.length} kata`;
+    $('statSessionsDone').textContent = `${state.sessionsDone} sesi`;
+    $('aiModeStatus').textContent = state.geminiApiKey
+      ? 'Gemini AI aktif · Chat bebas nyala'
+      : 'Gratis bawaan aktif · Ketuk untuk atur Gemini API';
+  }
+
+  function openSettingsModal() {
+    openModal('Pengaturan & Mode AI', `
+      <label class="muted" style="font-size:12px;">Nama tampilan</label>
+      <input class="input-dark" id="setName" value="${esc(state.profileName)}" style="margin:6px 0 14px;" />
+
+      <label class="muted" style="font-size:12px;">Target menit harian</label>
+      <input class="input-dark" id="setGoal" type="number" min="5" max="60" value="${state.minutesGoal}" style="margin:6px 0 14px;" />
+
+      <label class="muted" style="font-size:12px;">Gemini API Key (Opsional — buat Chat AI bebas)</label>
+      <input class="input-dark" id="setKey" type="password" value="${esc(state.geminiApiKey)}" placeholder="Kosongkan untuk tetap pakai mode gratis bawaan" style="margin:6px 0 6px;" />
+      <p class="muted" style="font-size:11.5px; margin:0 0 16px;">Tanpa API key, semua fitur tetap jalan 100% gratis. API key hanya disimpan di HP/browser-mu sendiri.</p>
+
+      <button class="btn-primary-orange" id="saveSettingsBtn" type="button">Simpan Pengaturan</button>
+    `);
+    $('saveSettingsBtn').onclick = () => {
+      state.profileName = $('setName').value.trim() || 'Kamu';
+      state.minutesGoal = Math.max(5, Math.min(60, Number($('setGoal').value) || 10));
+      state.geminiApiKey = $('setKey').value.trim();
+      saveState();
+      closeModal();
+      renderProfil();
+      renderTopBar();
+      showToast('Pengaturan disimpan!');
+    };
+  }
+
+  $('openSettingsBtn').addEventListener('click', openSettingsModal);
+  $('openAiConfigBtn').addEventListener('click', openSettingsModal);
+  $('levelRowBtn').addEventListener('click', () => {
+    const levels = [['A1', 'Pemula'], ['A2', 'Dasar–Menengah'], ['B1', 'Menengah'], ['B2', 'Lanjutan']];
+    const next = (levels.findIndex((x) => x[0] === state.levelCode) + 1) % levels.length;
+    state.levelCode = levels[next][0];
+    state.levelLabel = levels[next][1];
+    saveState();
+    renderProfil();
+  });
+
+  // ==================== INIT ====================
+  $('mascotTip').style.cursor = 'pointer';
+  $('mascotTip').title = 'Ketuk untuk lihat Rencana Belajar 30 Hari';
+  $('mascotTip').addEventListener('click', openRoadmapModal);
+  switchTab(state.activeTab || 'pelajaran');
+})();
