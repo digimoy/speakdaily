@@ -1732,3 +1732,40 @@ html, body {
   margin-bottom: 3px;
 }
 
+.chapter-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  scrollbar-width: none;
+}
+
+.chapter-strip::-webkit-scrollbar { display: none; }
+
+.chapter-pill {
+  flex: 0 0 auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 14px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.chapter-pill small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.chapter-pill.active {
+  background: rgba(255, 107, 0, 0.2);
+  border-color: var(--orange);
+  color: #fff;
+}
+
