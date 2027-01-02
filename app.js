@@ -1029,26 +1029,59 @@
     });
   }
 
-  function openVideoPlayer(vidId) {
+  function openVideoPlayer(vidId, initialChapterIdx = 0) {
     const vid = getAllVideos().find((v) => v.id === vidId);
     if (!vid) return;
     state.lastVideoId = vid.id;
     addStudyMinutes(2);
 
-    const lines = (vid.transcript && vid.transcript.length)
+    const allLines = (vid.transcript && vid.transcript.length)
       ? vid.transcript
       : [{ t: 0, en: 'Putar video YouTube di atas. Tambahkan transkrip dari tombol "+ Tambah URL" untuk subtitle sinkron.', id: '' }];
 
+    // Build chapters (~3 min each) for long videos
+    const fmtT = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    let chapters = [];
+    if (vid.chapters && vid.chapters.length) {
+      chapters = vid.chapters;
+    } else {
+      const maxT = Math.max(...allLines.map((l) => (typeof l.t === 'number' ? l.t : 0)));
+      if (maxT > 210) {
+        const chunk = 180; // 3 minutes per chapter
+        const count = Math.ceil((maxT + 10) / chunk);
+        for (let c = 0; c < count; c++) {
+          const s = c * chunk;
+          const e = (c + 1) * chunk;
+          chapters.push({ label: `Ch ${c + 1}`, title: `${fmtT(s)}–${fmtT(Math.min(e, maxT + 10))}`, start: s, end: e });
+        }
+      }
+    }
+
+    let chapterIdx = Math.min(initialChapterIdx, Math.max(0, chapters.length - 1));
+    function getChapterLines() {
+      if (!chapters.length) return allLines;
+      const ch = chapters[chapterIdx];
+      const sub = allLines.filter((l) => typeof l.t === 'number' && l.t >= ch.start && l.t < ch.end);
+      return sub.length ? sub : allLines;
+    }
+
+    let lines = getChapterLines();
     let activeIdx = 0;
     let activeWordIdx = 0;
     let showSub = true;
     let slowMode = false;
     let isYtPlaying = false;
+    let chapterPausedEnd = false;
+
+    const chapterBarHtml = chapters.length
+      ? `<div class="chapter-strip" id="chapterStrip"></div>`
+      : '';
 
     openModal('Tonton & Shadowing', `
       <div class="yt-frame" id="ytPlayerMount"></div>
+      ${chapterBarHtml}
       <button class="action-banner-btn" id="extractVideoVocabBtn" type="button">
-        <span>📚 Pilih Kosakata dari Video Ini → Paket Harian</span>
+        <span id="extractVocabLabel">📚 Pilih Kosakata dari ${chapters.length ? chapters[chapterIdx].label : 'Video Ini'} → Paket Harian</span>
         <span>›</span>
       </button>
       <p class="muted" style="margin:0 0 10px; font-size:12px;">💡 Putar video YouTube di atas—highlight oranye jalan <b>per kata</b>! Ketuk kata untuk arti, atau pencet <b>🎙️ Shadow</b> untuk rekam &amp; koreksi suaramu.</p>
@@ -1066,9 +1099,38 @@
       </div>
     `, vid.duration);
 
+    function renderChapters() {
+      const strip = $('chapterStrip');
+      if (!strip || !chapters.length) return;
+      strip.innerHTML = chapters.map((ch, idx) => `
+        <button class="chapter-pill ${idx === chapterIdx ? 'active' : ''}" data-ch="${idx}" type="button">
+          ${esc(ch.label)} · ${fmtT(ch.start)}
+          <small>${esc(ch.title)}</small>
+        </button>
+      `).join('');
+      strip.querySelectorAll('[data-ch]').forEach((b) => {
+        b.addEventListener('click', () => {
+          chapterIdx = Number(b.dataset.ch);
+          lines = getChapterLines();
+          activeIdx = 0;
+          activeWordIdx = 0;
+          chapterPausedEnd = false;
+          $('ytShadowResult').innerHTML = '';
+          $('extractVocabLabel').textContent = `📚 Pilih Kosakata dari ${chapters[chapterIdx].label} (${lines.length} baris) → Paket Harian`;
+          renderChapters();
+          renderTranscript();
+          if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[0]?.t === 'number') {
+            activeYtPlayer.seekTo(lines[0].t, true);
+            activeYtPlayer.playVideo();
+          }
+        });
+      });
+    }
+
     $('extractVideoVocabBtn').onclick = () => {
       if (activeYtPlayer && activeYtPlayer.pauseVideo) activeYtPlayer.pauseVideo();
-      openVocabPicker(vid.title, 'Video', lines, () => openVideoPlayer(vidId));
+      const chTag = chapters.length ? ` (${chapters[chapterIdx].label})` : '';
+      openVocabPicker(`${vid.title}${chTag}`, 'Video', lines, () => openVideoPlayer(vidId, chapterIdx));
     };
 
     function updateWordHighlightOnly() {
@@ -1081,7 +1143,7 @@
       const container = $('ytTranscriptList');
       if (!container) return;
       container.innerHTML = lines.map((line, i) => {
-        const timeTag = typeof line.t === 'number' ? `${Math.floor(line.t / 60)}:${String(line.t % 60).padStart(2, '0')}` : '';
+        const timeTag = typeof line.t === 'number' ? fmtT(line.t) : '';
         if (i !== activeIdx) {
           return `<div class="transcript-line" data-line="${i}"><span class="muted" style="font-size:11px; margin-right:6px;">${timeTag}</span>${esc(line.en)}</div>`;
         }
@@ -1108,6 +1170,7 @@
           if (e.target.closest('[data-tap-word]') || e.target.closest('#saveLineBtn')) return;
           activeIdx = Number(el.dataset.line);
           activeWordIdx = 0;
+          chapterPausedEnd = false;
           $('ytShadowResult').innerHTML = '';
           if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
             activeYtPlayer.seekTo(lines[activeIdx].t, true);
@@ -1121,7 +1184,7 @@
         wEl.addEventListener('click', (e) => {
           e.stopPropagation();
           if (activeYtPlayer && activeYtPlayer.pauseVideo) activeYtPlayer.pauseVideo();
-          openWordLookup(wEl.dataset.tapWord, () => openVideoPlayer(vidId));
+          openWordLookup(wEl.dataset.tapWord, () => openVideoPlayer(vidId, chapterIdx));
         });
       });
 
@@ -1143,8 +1206,9 @@
     function mountYt() {
       if (!document.getElementById('ytPlayerMount')) return;
       const pVars = { rel: 0, modestbranding: 1, cc_load_policy: 1, playsinline: 1, origin: window.location.origin };
-      if (typeof vid.clipStart === 'number') pVars.start = vid.clipStart;
-      if (typeof vid.clipEnd === 'number') pVars.end = vid.clipEnd;
+      if (chapters.length && chapters[chapterIdx].start > 0) pVars.start = chapters[chapterIdx].start;
+      else if (typeof vid.clipStart === 'number') pVars.start = vid.clipStart;
+      if (!chapters.length && typeof vid.clipEnd === 'number') pVars.end = vid.clipEnd;
       activeYtPlayer = new window.YT.Player('ytPlayerMount', {
         width: '100%',
         height: '100%',
@@ -1160,6 +1224,16 @@
       activeYtSyncTimer = setInterval(() => {
         if (!activeYtPlayer || typeof activeYtPlayer.getCurrentTime !== 'function') return;
         const now = activeYtPlayer.getCurrentTime();
+
+        // Pause cleanly at end of chapter so user can digest 3-min chunks
+        if (chapters.length && isYtPlaying && !chapterPausedEnd && now >= chapters[chapterIdx].end) {
+          chapterPausedEnd = true;
+          activeYtPlayer.pauseVideo();
+          const nextCh = chapters[chapterIdx + 1];
+          showToast(nextCh ? `Selesai ${chapters[chapterIdx].label}! Klik ${nextCh.label} untuk lanjut.` : 'Semua chapter selesai!');
+          return;
+        }
+
         let matched = 0;
         for (let i = 0; i < lines.length; i++) {
           if (typeof lines[i].t === 'number' && now >= lines[i].t - 0.15) matched = i;
@@ -1168,9 +1242,10 @@
         const words = curLine.en.split(' ');
         const startT = typeof curLine.t === 'number' ? curLine.t : 0;
         const nextLine = lines[matched + 1];
+        const chEnd = chapters.length ? chapters[chapterIdx].end : vid.clipEnd;
         const endT = (nextLine && typeof nextLine.t === 'number' && nextLine.t > startT)
           ? nextLine.t
-          : (typeof vid.clipEnd === 'number' && vid.clipEnd > startT ? vid.clipEnd : startT + Math.max(3, words.length * 0.42));
+          : (typeof chEnd === 'number' && chEnd > startT ? chEnd : startT + Math.max(3, words.length * 0.42));
         const progress = Math.max(0, Math.min(0.999, (now - startT) / Math.max(0.5, endT - startT)));
         const nextWordIdx = Math.floor(progress * words.length);
 
@@ -1215,6 +1290,7 @@
     };
     $('vcPrevBtn').onclick = () => {
       activeIdx = (activeIdx - 1 + lines.length) % lines.length;
+      activeWordIdx = 0;
       $('ytShadowResult').innerHTML = '';
       if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
         activeYtPlayer.seekTo(lines[activeIdx].t, true);
@@ -1223,6 +1299,7 @@
     };
     $('vcNextBtn').onclick = () => {
       activeIdx = (activeIdx + 1) % lines.length;
+      activeWordIdx = 0;
       $('ytShadowResult').innerHTML = '';
       if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
         activeYtPlayer.seekTo(lines[activeIdx].t, true);
@@ -1231,6 +1308,7 @@
     };
     $('vcPlayBtn').onclick = () => {
       if (!activeYtPlayer) return;
+      chapterPausedEnd = false;
       if (isYtPlaying) activeYtPlayer.pauseVideo();
       else activeYtPlayer.playVideo();
     };
@@ -1246,6 +1324,7 @@
       });
     };
 
+    renderChapters();
     renderTranscript();
     initYouTubePlayer();
   }
