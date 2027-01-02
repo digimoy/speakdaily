@@ -140,5 +140,49 @@ window.USER_VIDEOS_3 = [
       { t: 408, en: 'When you\'re ready, the people who come into your life aren\'t there to save you, but to enjoy your life with you.', id: 'Saat kamu siap, orang yang datang ke hidupmu bukan untuk menyelamatkanmu, tapi untuk menikmati hidup bersamamu.' },
       { t: 436, en: 'That feeling of "I have no one" is not proof that you\'re unlovable—it\'s an invitation to return to yourself. The goal isn\'t to find just anyone; it\'s to find the right people.', id: 'Perasaan "aku nggak punya siapa-siapa" bukan bukti kamu nggak layak dicintai—itu undangan pulang ke diri sendiri. Tujuannya bukan cari sembarang orang, tapi orang yang tepat.' }
     ]
+  },
+  {
+    id: 'uv11',
+    ytId: 'jrjA2SzDmZA',
+    title: 'solo hiking in a rainstorm (with waterfalls) — Keiani (FULL 13:12)',
+    category: 'Vlogs & Bloggers',
+    level: 'Menengah',
+    duration: '13:12',
+    speakTag: true,
+    chapters: [
+      { label: 'Ch 1', title: 'Kenapa Hiking Pas Badai Hujan?', start: 0, end: 202 },
+      { label: 'Ch 2', title: 'Ganti Kamera & Jalur Berlumpur', start: 202, end: 390 },
+      { label: 'Ch 3', title: 'Sepatu Basah & Air Terjun', start: 390, end: 599 },
+      { label: 'Ch 4', title: 'Turun Cepat & Cek Parkir Mobil', start: 599, end: 795 }
+    ],
+    transcript: [
+      { t: 0, en: 'Hello and welcome back to the channel. Today we are going to be doing something a little unconventional—we are going to be hiking in the rain.', id: 'Halo dan selamat datang kembali. Hari ini kita mau lakuin hal yang agak nggak biasa—kita bakal hiking di tengah hujan.' },
+      { t: 21, en: 'I\'ve got my heavy-duty jacket and some other gear to keep my things as dry as possible because preparedness is very important.', id: 'Aku bawa jaket tebal dan perlengkapan lain biar barangku tetap sekering mungkin karena persiapan itu penting banget.' },
+      { t: 28, en: 'In Hawaii, we are currently in the middle of a rainstorm. So the past several days have been extremely rainy.', id: 'Di Hawaii, kita lagi di tengah badai hujan. Jadi beberapa hari terakhir hujan terus-terusan.' },
+      { t: 43, en: 'As far as I know, no one\'s been injured. I have seen some road closures because of flooding and a lot of power outages.', id: 'Setahuku nggak ada yang terluka. Aku lihat beberapa jalan ditutup karena banjir dan banyak mati lampu.' },
+      { t: 62, en: 'Now you might be thinking, why the heck would you go outside right now? Number one, I like the rain. Number two, the rain means fewer people.', id: 'Mungkin kamu mikir, ngapain keluar rumah sekarang? Pertama, aku suka hujan. Kedua, hujan berarti lebih sedikit orang.' },
+      { t: 86, en: 'And number three, when it\'s rainy enough, all of the crevices of the mountain fill with waterfalls—a whole panoramic waterfall view.', id: 'Dan ketiga, kalau hujannya cukup deras, semua celah gunung terisi air terjun—pemandangan air terjun panorama penuh.' },
+      { t: 120, en: 'The weather is keeping everybody inside, so I\'m just going to be safe, enjoy myself, and I don\'t really mind getting wet.', id: 'Cuacanya bikin semua orang di dalam rumah, jadi aku tetap jaga keamanan, nikmati aja, dan aku nggak keberatan basah-basahan.' },
+      { t: 140, en: 'My car wasn\'t starting yesterday, so we replaced the battery. I won\'t be getting stuck anywhere. I learned how to jump a car—life skills!', id: 'Kemarin mobilku nggak mau nyala, jadi akinya udah diganti. Aku nggak bakal mogok. Aku jadi belajar jumper aki mobil—skill hidup!' },
+      { t: 165, en: 'Okay, I\'ve got my protective cover on the camera, but as you can see, the whole trail has become a massive stream.', id: 'Oke, kameranya udah kupasang pelindung, tapi seperti yang kamu lihat, seluruh jalurnya udah jadi aliran sungai gede.' },
+      { t: 202, en: 'Okay, change of plans. We are switching to the waterproof camera and leaving the precious full-frame in the car where it\'s safe. But I\'m not giving up.', id: 'Oke, ganti rencana. Kita pindah ke kamera tahan air dan tinggalin kamera mahal di mobil biar aman. Tapi aku nggak menyerah.' },
+      { t: 237, en: 'We\'re making up for a little bit of lost time because there is a 2-hour parking limit, so we\'re picking up the pace a little bit.', id: 'Kita ngejar waktu yang sempat kepakai karena batas parkir cuma 2 jam, jadi kita jalan agak lebih cepat.' },
+      { t: 260, en: 'The rain slowed down a bit, but the water is still booming, trailing down into the valley to Maunawili Falls.', id: 'Hujannya agak reda dikit, tapi airnya masih deras banget mengalir ke lembah menuju Air Terjun Maunawili.' },
+      { t: 309, en: 'I wore my beater boots today. They\'re actually my retired hiking boots, so one last mission for these bad boys.', id: 'Hari ini aku pakai sepatu hiking lamaku yang udah pensiun, jadi ini misi terakhir buat mereka.' },
+      { t: 345, en: 'My only goal today is that I want to see the panoramic waterfalls, and that\'s where I draw the line.', id: 'Satu-satunya tujuanku hari ini adalah lihat panorama air terjun itu, dan sampai situ aja batasnya.' },
+      { t: 384, en: 'I think we\'re approaching the two-mile mark, which means we\'re getting really close, and I\'m getting so excited!', id: 'Kayaknya kita udah mendekati 2 mil, artinya udah dekat banget, dan aku excited banget!' },
+      { t: 419, en: 'So many stream crossings. My boots are full of water—I got two personal foot pools!', id: 'Banyak banget penyeberangan sungai kecil. Sepatuku penuh air—aku punya dua kolam kaki pribadi!' },
+      { t: 448, en: 'Despite the stream crossings looking thick and powerful, there\'s almost always a safer way around that still gets you where you need to go.', id: 'Meski alirannya kelihatan deras dan kuat, hampir selalu ada jalan memutar yang lebih aman buat sampai ke tujuanmu.' },
+      { t: 477, en: 'Oh my gosh, I am having the time of my life! Sometimes the best path is not the most obvious path—and that applies to life beyond the trail.', id: 'Ya ampun, aku senang banget! Kadang jalan terbaik bukanlah jalan yang paling jelas terlihat—dan itu berlaku juga untuk hidup.' },
+      { t: 505, en: 'I could cry. Oh my god. This is the best view I\'ve gotten so far. We weren\'t even seeing half of it!', id: 'Aku bisa nangis saking bagusnya. Ini pemandangan terbaik sejauh ini. Tadi kita bahkan belum lihat setengahnya!' },
+      { t: 599, en: 'Okay, time to say bye to the beautiful view. That\'s a lot better than I was expecting, to be honest.', id: 'Oke, waktunya pamit sama pemandangan indah ini. Jujur aja, ini jauh lebih bagus dari yang aku bayangkan.' },
+      { t: 621, en: 'I\'m already at risk of getting towed right now, and that would really not be fun. So we\'re heading back now—it has already been 2 hours.', id: 'Mobilku udah rawan diderek sekarang, dan itu nggak bakal seru. Jadi kita balik sekarang—udah 2 jam.' },
+      { t: 638, en: 'I didn\'t realize I would be hiking this far, but no regrets—I accept the consequences of my actions.', id: 'Aku nggak nyangka bakal jalan sejauh ini, tapi nggak ada penyesalan—aku terima konsekuensinya.' },
+      { t: 661, en: 'Lots of fallen trees too. As long as I don\'t rip my pants, no problem.', id: 'Banyak pohon tumbang juga. Selama celanaku nggak sobek, nggak masalah.' },
+      { t: 688, en: 'If you\'re going to drink, at least take your trash out with you.', id: 'Kalau kamu mau minum di alam, setidaknya bawa pulang sampahmu.' },
+      { t: 732, en: 'I can hear the cars, so we\'re reaching the end. Moment of truth: do I still have a car? Yay, my car!', id: 'Aku udah dengar suara mobil, berarti udah dekat pintu keluar. Momen penentuan: mobilku masih ada nggak? Yey, masih ada!' },
+      { t: 748, en: 'Now that I\'m back and still have a car, that was a massive success. The weather really cleared up in my favor—perfect timing.', id: 'Sekarang udah balik dan mobil masih aman, ini sukses besar. Cuacanya cerah di waktu yang pas banget.' },
+      { t: 780, en: 'So that is all for today\'s video. Thank you for watching, I hope you enjoyed, and I\'ll see you in the next video. Bye!', id: 'Segitu aja buat video hari ini. Makasih udah nonton, semoga suka, dan sampai jumpa di video berikutnya. Dadah!' }
+    ]
   }
 ];
