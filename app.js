@@ -13,7 +13,7 @@
     customWords: [],
     customVideos: [],
     dynamicDays: [],
-    lastVideoId: 'v1',
+    lastVideoId: 'v0',
     videoCategory: 'Semua',
     videoSearch: '',
     chatHistory: {},
@@ -993,7 +993,7 @@
     });
 
     const groups = state.videoCategory === 'Semua'
-      ? ['Most viral', 'Movies & Cartoons', 'Learn English', 'Vlogs & Bloggers', 'TED & Ideas']
+      ? ['Vlogs & Bloggers', 'Movies & Cartoons', 'Most viral', 'Learn English', 'TED & Ideas']
       : [state.videoCategory];
 
     const sectionsHtml = groups.map((g) => {
