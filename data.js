@@ -223,6 +223,7 @@ window.SPEAK_DATA = {
 
   videos: [
     ...(window.RIZA_VIDEO ? [window.RIZA_VIDEO] : []),
+    ...(window.USER_VIDEOS || []),
     {
       id: 'v1',
       ytId: 'EIDV4lVoIzI',
