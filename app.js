@@ -289,7 +289,7 @@
     return matched.length === 1 ? [matched[0], fallback.find((x) => x.id !== matched[0].id) || fallback[0]] : fallback;
   }
 
-  function openVocabPicker(sourceTitle, sourceType, lines, onBack = null) {
+  function openVocabPicker(sourceTitle, sourceType, lines, onBack = null, ytId = null) {
     const candidates = extractVocabCandidates(lines);
     if (!candidates.length) {
       showToast('Belum ada kosakata yang cukup untuk diekstrak.');
@@ -365,11 +365,19 @@
         if (!relevantLines.length) relevantLines = lines.slice(0, 5);
         relevantLines = relevantLines.slice(0, 6);
 
-        const shadowing = relevantLines.map((l) => {
+        const shadowing = relevantLines.map((l, rIdx) => {
           const en = l.en || l.text || '';
           const matchedWord = chosen.find((c) => en.toLowerCase().includes(c.word.toLowerCase().split(' ')[0]));
+          const origPos = lines.indexOf(l);
+          const nextOrig = origPos >= 0 ? lines[origPos + 1] : null;
+          const startT = typeof l.t === 'number' ? l.t : null;
+          const endT = (startT !== null && nextOrig && typeof nextOrig.t === 'number' && nextOrig.t > startT)
+            ? nextOrig.t
+            : (startT !== null ? startT + Math.max(4, en.split(' ').length * 0.45) : null);
           return {
             en,
+            t: startT,
+            endT,
             ipa: matchedWord?.ipa ? `Fokus kata "${matchedWord.word}" ${matchedWord.ipa}` : 'Ikuti ritme & konsonan akhir ala Amerika',
             tip: matchedWord?.tip || 'Perhatikan konsonan akhir & b/d/g ringan.'
           };
@@ -394,6 +402,7 @@
           label: `Paket ${sourceType}`,
           type: `${chosen.length} Kata`,
           title: shortTitle,
+          ytId: ytId || null,
           mascotTip: `Paket dari ${sourceType}: kuasai ${chosen.length} kosakata pilihanmu + ${formulas[0].title}!`,
           formulas,
           vocab: chosen,
@@ -506,7 +515,7 @@
     return { grade: 'Bener', cls: 'grade-bener', notes: ['Struktur & pilihan kata sudah tepat.'] };
   }
 
-  function renderGaugeHtml(targetText, heardText, audioUrl = null) {
+  function renderGaugeHtml(targetText, heardText, audioUrl = null, ytClip = null) {
     const cleanWord = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
     const heardSet = new Set(heardText.split(/\s+/).map(cleanWord).filter(Boolean));
     const origWords = targetText.split(/\s+/);
@@ -558,9 +567,16 @@
         <div class="muted" style="font-size:12px; margin-top:10px;">Terdengar: <em>"${esc(heardText)}"</em></div>
         ${audioUrl ? `
           <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
               <span class="muted" style="font-size:11.5px;">🎧 Rekaman suaramu:</span>
-              <button class="btn-mini" data-fix-speak="${esc(targetText)}" type="button">🔊 Bandingkan US</button>
+              <div style="display:flex; gap:5px;">
+                ${ytClip && typeof ytClip.startT === 'number' ? `
+                  <button class="btn-mini orange" data-yt-play="${ytClip.startT}" data-yt-end="${ytClip.endT}" data-yt-rate="1" type="button">🎬 Asli YT</button>
+                  <button class="btn-mini" data-yt-play="${ytClip.startT}" data-yt-end="${ytClip.endT}" data-yt-rate="0.75" type="button">🐢 0.75x</button>
+                ` : `
+                  <button class="btn-mini" data-fix-speak="${esc(targetText)}" type="button">🔊 Bandingkan US</button>
+                `}
+              </div>
             </div>
             <audio controls src="${audioUrl}" style="width:100%; height:36px;"></audio>
           </div>
@@ -668,11 +684,40 @@
 
   let activeYtSyncTimer = null;
   let activeYtPlayer = null;
+  let activeYtSnippetEnd = null;
+  let activeYtSnippetTimer = null;
+
+  function playYouTubeSnippet(startT, endT, rate = 1) {
+    if (!activeYtPlayer || typeof activeYtPlayer.seekTo !== 'function') {
+      showToast('Pemutar YouTube belum siap, coba tekan putar di video dulu.');
+      return;
+    }
+    clearInterval(activeYtSnippetTimer);
+    activeYtSnippetEnd = Number(endT);
+    try {
+      if (activeYtPlayer.setPlaybackRate) activeYtPlayer.setPlaybackRate(Number(rate) || 1);
+      activeYtPlayer.seekTo(Number(startT), true);
+      activeYtPlayer.playVideo();
+    } catch {}
+    activeYtSnippetTimer = setInterval(() => {
+      if (!activeYtPlayer || typeof activeYtPlayer.getCurrentTime !== 'function') {
+        clearInterval(activeYtSnippetTimer);
+        return;
+      }
+      if (activeYtPlayer.getCurrentTime() >= activeYtSnippetEnd) {
+        activeYtPlayer.pauseVideo();
+        activeYtSnippetEnd = null;
+        clearInterval(activeYtSnippetTimer);
+      }
+    }, 120);
+  }
 
   function closeModal() {
     window.speechSynthesis && window.speechSynthesis.cancel();
     if (activeRecorderCleanup) { activeRecorderCleanup(); activeRecorderCleanup = null; }
     if (activeYtSyncTimer) { clearInterval(activeYtSyncTimer); activeYtSyncTimer = null; }
+    if (activeYtSnippetTimer) { clearInterval(activeYtSnippetTimer); activeYtSnippetTimer = null; }
+    activeYtSnippetEnd = null;
     if (activeYtPlayer && activeYtPlayer.destroy) { try { activeYtPlayer.destroy(); } catch {} activeYtPlayer = null; }
     $('modalBackdrop').classList.add('hidden');
     $('modalBody').innerHTML = '';
@@ -742,8 +787,14 @@
     `, 'Cek 10 Detik');
   });
 
-  // Delegated click for per-word pronunciation training buttons inside any modal
+  // Delegated click for per-word pronunciation training & YouTube snippet compare buttons inside any modal
   $('modalBody').addEventListener('click', (e) => {
+    const ytBtn = e.target.closest('[data-yt-play]');
+    if (ytBtn) {
+      e.stopPropagation();
+      playYouTubeSnippet(ytBtn.dataset.ytPlay, ytBtn.dataset.ytEnd, ytBtn.dataset.ytRate);
+      return;
+    }
     const btn = e.target.closest('[data-fix-speak]');
     if (btn) {
       e.stopPropagation();
@@ -864,27 +915,38 @@
   // Speech / Shadowing Modal
   $('startSpeechBtn').addEventListener('click', () => {
     const day = getActiveDay();
-    const cardsHtml = day.shadowing.map((s, idx) => `
+    const hasYt = !!day.ytId;
+    const cardsHtml = day.shadowing.map((s, idx) => {
+      const hasClip = hasYt && typeof s.t === 'number';
+      const endT = typeof s.endT === 'number' ? s.endT : (hasClip ? s.t + 6 : null);
+      return `
       <div class="vocab-item-card">
         <div class="vocab-word" style="font-size:15.5px; line-height:1.4;">${idx + 1}. ${esc(s.en)}</div>
         <div class="vocab-ipa" style="margin:6px 0;">${esc(s.ipa)}</div>
         <div class="vocab-tip">🗣️ ${esc(s.tip)}</div>
         <div class="btn-audio-row" style="margin-top:10px; flex-wrap:wrap;">
-          <button class="btn-mini orange" data-speak="${esc(s.en)}" type="button">🔊 Dengar (1x)</button>
-          <button class="btn-mini" data-slow="${esc(s.en)}" type="button">🐢 Pelan (0.7x)</button>
+          ${hasClip ? `
+            <button class="btn-mini orange" data-yt-play="${s.t}" data-yt-end="${endT}" data-yt-rate="1" type="button">🎬 Asli YT</button>
+            <button class="btn-mini" data-yt-play="${s.t}" data-yt-end="${endT}" data-yt-rate="0.75" type="button">🐢 0.75x</button>
+          ` : `
+            <button class="btn-mini orange" data-speak="${esc(s.en)}" type="button">🔊 Dengar (1x)</button>
+            <button class="btn-mini" data-slow="${esc(s.en)}" type="button">🐢 Pelan (0.7x)</button>
+          `}
           <button class="btn-mini" data-rec="${idx}" type="button">🎙️ Coba Ucapkan</button>
         </div>
         <div id="recResult-${idx}" style="margin-top:8px; font-size:12.5px;"></div>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     const vocabChips = day.vocab.slice(0, 8).map((v) => `<span class="tag-pill">${esc(v.word)}</span>`).join(' ');
     openModal(`${day.label} — Speaking & Shadowing`, `
+      ${hasYt ? '<div class="yt-frame" id="ytShadowPlayerMount" style="margin-bottom:10px;"></div>' : ''}
       <div style="display:flex; gap:8px; margin-bottom:12px;">
         <button class="btn-primary-orange" id="playAllShadowBtn" type="button" style="flex:1; padding:10px 14px; font-size:13.5px;">▶ Putar Semua Kalimat</button>
         <button class="btn-outline" id="stopAllShadowBtn" type="button" style="padding:10px 14px; font-size:13.5px;">⏹ Stop</button>
       </div>
-      <p class="muted" style="margin-top:0; font-size:12.5px;">Dengarkan dulu, lalu klik <b>🎙️ Coba Ucapkan</b>—suaramu akan direkam + dikoreksi per kata yang meleset.</p>
+      <p class="muted" style="margin-top:0; font-size:12.5px;">Dengarkan ${hasYt ? 'suara asli YouTube-nya' : 'dulu'}, lalu klik <b>🎙️ Coba Ucapkan</b>—suaramu akan direkam + dikoreksi per kata yang meleset.</p>
       ${cardsHtml}
       <div class="formula-box" style="margin-top:14px;">
         <strong>🌙 Tantangan Speaking Malam (Pakai Grammar &amp; Vocab Hari Ini)</strong><br/>
@@ -895,6 +957,15 @@
       </div>
       <button class="btn-primary-orange" id="finishSpeechBtn" type="button" style="margin-top:8px;">✓ Selesai Sesi Malam</button>
     `, 'Malam');
+
+    if (hasYt && window.YT && window.YT.Player && document.getElementById('ytShadowPlayerMount')) {
+      activeYtPlayer = new window.YT.Player('ytShadowPlayerMount', {
+        width: '100%',
+        height: '100%',
+        videoId: day.ytId,
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, origin: window.location.origin }
+      });
+    }
 
     $('freeSpeakBtn').onclick = () => {
       togglePatientMic('freeSpeak', {
@@ -950,7 +1021,11 @@
             out.innerHTML = `<span class="muted">🔴 Merekam: <em>"${esc(txt)}"</em> (klik <b>⏹ Selesai</b> kalau udah)</span>`;
           },
           onResult: (heard, audioUrl) => {
-            out.innerHTML = renderGaugeHtml(target, heard, audioUrl);
+            const sItem = day.shadowing[idx];
+            const clip = (hasYt && typeof sItem.t === 'number')
+              ? { startT: sItem.t, endT: typeof sItem.endT === 'number' ? sItem.endT : sItem.t + 6 }
+              : null;
+            out.innerHTML = renderGaugeHtml(target, heard, audioUrl, clip);
           }
         });
       });
@@ -1204,7 +1279,7 @@
     $('extractVideoVocabBtn').onclick = () => {
       if (activeYtPlayer && activeYtPlayer.pauseVideo) activeYtPlayer.pauseVideo();
       const chTag = chapters.length ? ` (${chapters[chapterIdx].label})` : '';
-      openVocabPicker(`${vid.title}${chTag}`, 'Video', lines, () => openVideoPlayer(vidId, chapterIdx));
+      openVocabPicker(`${vid.title}${chTag}`, 'Video', lines, () => openVideoPlayer(vidId, chapterIdx), vid.ytId);
     };
 
     function updateWordHighlightOnly() {
@@ -1388,7 +1463,14 @@
     };
     $('vcShadowBtn').onclick = () => {
       if (activeYtPlayer && activeYtPlayer.pauseVideo) activeYtPlayer.pauseVideo();
-      const target = lines[activeIdx].en;
+      const curLine = lines[activeIdx];
+      const nextLine = lines[activeIdx + 1];
+      const startT = typeof curLine.t === 'number' ? curLine.t : 0;
+      const chEnd = chapters.length ? chapters[chapterIdx].end : vid.clipEnd;
+      const endT = (nextLine && typeof nextLine.t === 'number' && nextLine.t > startT)
+        ? nextLine.t
+        : (typeof chEnd === 'number' && chEnd > startT ? chEnd : startT + Math.max(4, curLine.en.split(' ').length * 0.45));
+      const target = curLine.en;
       togglePatientMic('yt-shadow', {
         lang: 'en-US',
         onState: (recOn) => {
@@ -1407,7 +1489,7 @@
           }
         },
         onResult: (heard, audioUrl) => {
-          $('ytShadowResult').innerHTML = renderGaugeHtml(target, heard, audioUrl);
+          $('ytShadowResult').innerHTML = renderGaugeHtml(target, heard, audioUrl, { startT, endT });
           $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       });
