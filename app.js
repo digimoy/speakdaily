@@ -77,75 +77,130 @@
   }
 
   let activeRecorderCleanup = null;
+  let activeMicSession = null;
 
-  function startMicRecognition(lang, onResult, onEnd) {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      showToast('Mic tidak didukung di browser ini. Coba pakai Chrome.');
-      if (onEnd) onEnd();
-      return null;
+  // Patient manual Start/Stop recorder: stays open until user clicks Stop,
+  // auto-restarts SpeechRecognition on silence pauses, and records full audio Blob.
+  function togglePatientMic(sessionKey, { lang = 'en-US', onLive, onResult, onState }) {
+    if (activeMicSession && activeMicSession.key === sessionKey) {
+      activeMicSession.stop();
+      return;
+    }
+    if (activeMicSession) {
+      activeMicSession.cancel();
     }
 
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let mediaStream = null;
-    let recognizedText = '';
-    let finished = false;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+    if (!SR && !hasMedia) {
+      showToast('Mic tidak didukung di browser ini. Coba pakai Chrome.');
+      return;
+    }
 
-    const finishAll = (audioUrl) => {
+    let userStopped = false;
+    let cancelled = false;
+    let finished = false;
+    let finalParts = [];
+    let latestInterim = '';
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let rec = null;
+    let restartTimer = null;
+
+    const getFullText = () => [...finalParts, latestInterim].join(' ').replace(/\s+/g, ' ').trim();
+
+    const complete = (audioUrl) => {
       if (finished) return;
       finished = true;
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((t) => t.stop());
+      clearTimeout(restartTimer);
+      if (mediaStream) mediaStream.getTracks().forEach((t) => t.stop());
+      if (activeMicSession && activeMicSession.key === sessionKey) activeMicSession = null;
+      activeRecorderCleanup = null;
+      if (onState) onState(false);
+      if (!cancelled) {
+        const text = getFullText();
+        onResult(text || '(Suara terekam — putar di bawah untuk cek sendiri)', audioUrl);
       }
-      if (recognizedText) {
-        onResult(recognizedText, audioUrl);
-      } else if (audioUrl) {
-        onResult('(Suara terekam — putar di bawah untuk cek sendiri)', audioUrl);
-      }
-      if (onEnd) onEnd();
     };
 
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+    const stopAll = () => {
+      if (userStopped) return;
+      userStopped = true;
+      clearTimeout(restartTimer);
+      if (rec) { try { rec.stop(); } catch {} }
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          complete(URL.createObjectURL(blob));
+        };
+        try { mediaRecorder.stop(); } catch { complete(null); }
+      } else {
+        complete(null);
+      }
+    };
+
+    const cancelAll = () => {
+      cancelled = true;
+      stopAll();
+    };
+
+    activeMicSession = { key: sessionKey, stop: stopAll, cancel: cancelAll };
+    activeRecorderCleanup = cancelAll;
+    if (onState) onState(true);
+
+    const startSpeech = () => {
+      if (!SR || userStopped) return;
+      rec = new SR();
+      rec.lang = lang;
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalParts.push(t.trim());
+          else interim += t;
+        }
+        latestInterim = interim.trim();
+        if (onLive) onLive(getFullText());
+      };
+      rec.onerror = (e) => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          showToast('Izin mic ditolak browser. Aktifkan izin mikrofon dulu.');
+          cancelAll();
+        }
+      };
+      rec.onend = () => {
+        if (!userStopped && !cancelled) {
+          restartTimer = setTimeout(() => {
+            if (!userStopped && !cancelled) {
+              try { startSpeech(); } catch {}
+            }
+          }, 180);
+        }
+      };
+      try { rec.start(); } catch {}
+    };
+
+    if (hasMedia) {
       navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+        if (userStopped || cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
         mediaStream = stream;
         mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.start();
-      }).catch(() => {});
+        startSpeech();
+      }).catch(() => {
+        startSpeech();
+      });
+    } else {
+      startSpeech();
     }
-
-    const rec = new SR();
-    rec.lang = lang || 'en-US';
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      recognizedText = e.results[0][0].transcript;
-    };
-    rec.onerror = () => {
-      if (!recognizedText) showToast('Suara belum tertangkap jelas, coba ulang lebih dekat ke mic.');
-    };
-    rec.onend = () => {
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-          const url = URL.createObjectURL(blob);
-          finishAll(url);
-        };
-        mediaRecorder.stop();
-      } else {
-        finishAll(null);
-      }
-    };
-    rec.start();
-    activeRecorderCleanup = () => {
-      try { rec.stop(); } catch {}
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        try { mediaRecorder.stop(); } catch {}
-      }
-      if (mediaStream) mediaStream.getTracks().forEach((t) => t.stop());
-    };
-    return rec;
   }
 
   function getAllDays() {
@@ -842,20 +897,29 @@
     `, 'Malam');
 
     $('freeSpeakBtn').onclick = () => {
-      $('freeSpeakBtn').textContent = '🔴 Sedang merekam... bicara sekarang';
-      startMicRecognition('en-US', (heard, audioUrl) => {
-        const gCheck = checkSentenceStrict(heard);
-        const usedVocab = day.vocab.filter((v) => heard.toLowerCase().includes(v.word.toLowerCase().split(/[\s(]/)[0])).map((v) => v.word);
-        $('freeSpeakOut').innerHTML = `
-          <div class="vocab-item-card" style="margin-bottom:0;">
-            <span class="grade-pill ${gCheck.cls}">Grammar: ${gCheck.grade}</span>
-            <div style="font-size:13.5px; margin:4px 0;"><strong>Terdengar:</strong> <em>"${esc(heard)}"</em></div>
-            <div style="font-size:12.5px; color:#d4d4d8;">${gCheck.notes.map((n) => `• ${esc(n)}`).join('<br/>')}</div>
-            <div style="font-size:12px; color:#ff9c52; margin-top:6px;"><strong>Vocab hari ini yang kepakai:</strong> ${usedVocab.length ? usedVocab.join(', ') : 'Belum ada — coba selipkan minimal 1 kata dari daftar di atas!'}</div>
-            ${audioUrl ? `<audio controls src="${audioUrl}" style="width:100%; height:36px; margin-top:8px;"></audio>` : ''}
-          </div>
-        `;
-      }, () => { if ($('freeSpeakBtn')) $('freeSpeakBtn').textContent = '🎙️ Rekam Kalimat Speaking-mu'; });
+      togglePatientMic('freeSpeak', {
+        lang: 'en-US',
+        onState: (recOn) => {
+          if ($('freeSpeakBtn')) $('freeSpeakBtn').textContent = recOn ? '⏹ Selesai Rekam (ketuk kalau udah)' : '🎙️ Rekam Kalimat Speaking-mu';
+          if (recOn) $('freeSpeakOut').innerHTML = '<div class="muted" style="font-size:12.5px;">🔴 Merekam... santai aja bicaranya, ketuk tombol merah di atas kalau udah selesai.</div>';
+        },
+        onLive: (txt) => {
+          if ($('freeSpeakOut')) $('freeSpeakOut').innerHTML = `<div class="muted" style="font-size:12.5px;">🔴 Merekam: <em>"${esc(txt)}"</em></div>`;
+        },
+        onResult: (heard, audioUrl) => {
+          const gCheck = checkSentenceStrict(heard);
+          const usedVocab = day.vocab.filter((v) => heard.toLowerCase().includes(v.word.toLowerCase().split(/[\s(]/)[0])).map((v) => v.word);
+          $('freeSpeakOut').innerHTML = `
+            <div class="vocab-item-card" style="margin-bottom:0;">
+              <span class="grade-pill ${gCheck.cls}">Grammar: ${gCheck.grade}</span>
+              <div style="font-size:13.5px; margin:4px 0;"><strong>Terdengar:</strong> <em>"${esc(heard)}"</em></div>
+              <div style="font-size:12.5px; color:#d4d4d8;">${gCheck.notes.map((n) => `• ${esc(n)}`).join('<br/>')}</div>
+              <div style="font-size:12px; color:#ff9c52; margin-top:6px;"><strong>Vocab hari ini yang kepakai:</strong> ${usedVocab.length ? usedVocab.join(', ') : 'Belum ada — coba selipkan minimal 1 kata dari daftar di atas!'}</div>
+              ${audioUrl ? `<audio controls src="${audioUrl}" style="width:100%; height:36px; margin-top:8px;"></audio>` : ''}
+            </div>
+          `;
+        }
+      });
     };
 
     $('playAllShadowBtn').onclick = () => {
@@ -875,10 +939,20 @@
         const idx = Number(b.dataset.rec);
         const target = day.shadowing[idx].en;
         const out = $(`recResult-${idx}`);
-        b.textContent = '🔴 Mendengarkan...';
-        startMicRecognition('en-US', (heard, audioUrl) => {
-          out.innerHTML = renderGaugeHtml(target, heard, audioUrl);
-        }, () => { b.textContent = '🎙️ Coba Ucapkan'; });
+        togglePatientMic(`shadow-${idx}`, {
+          lang: 'en-US',
+          onState: (recOn) => {
+            b.textContent = recOn ? '⏹ Selesai' : '🎙️ Coba Ucapkan';
+            b.classList.toggle('orange', recOn);
+            if (recOn) out.innerHTML = '<span class="muted">🔴 Merekam... santai aja, klik <b>⏹ Selesai</b> kalau udah beres ngomong.</span>';
+          },
+          onLive: (txt) => {
+            out.innerHTML = `<span class="muted">🔴 Merekam: <em>"${esc(txt)}"</em> (klik <b>⏹ Selesai</b> kalau udah)</span>`;
+          },
+          onResult: (heard, audioUrl) => {
+            out.innerHTML = renderGaugeHtml(target, heard, audioUrl);
+          }
+        });
       });
     });
     $('finishSpeechBtn').addEventListener('click', () => {
@@ -1315,12 +1389,27 @@
     $('vcShadowBtn').onclick = () => {
       if (activeYtPlayer && activeYtPlayer.pauseVideo) activeYtPlayer.pauseVideo();
       const target = lines[activeIdx].en;
-      $('vcShadowBtn').innerHTML = '<span>🔴</span><span>Rekam...</span>';
-      startMicRecognition('en-US', (heard, audioUrl) => {
-        $('ytShadowResult').innerHTML = renderGaugeHtml(target, heard, audioUrl);
-        $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, () => {
-        if ($('vcShadowBtn')) $('vcShadowBtn').innerHTML = '<span>🎙️</span><span>Shadow</span>';
+      togglePatientMic('yt-shadow', {
+        lang: 'en-US',
+        onState: (recOn) => {
+          if ($('vcShadowBtn')) {
+            $('vcShadowBtn').innerHTML = recOn ? '<span>⏹</span><span>Selesai</span>' : '<span>🎙️</span><span>Shadow</span>';
+            $('vcShadowBtn').classList.toggle('active', recOn);
+          }
+          if (recOn) {
+            $('ytShadowResult').innerHTML = '<div class="dark-card" style="padding:12px; font-size:12.5px;">🔴 <strong>Mic nyala — santai aja ngomongnya!</strong><br/><span class="muted">Pencet <b>⏹ Selesai</b> di kanan bawah kalau udah selesai bicara.</span></div>';
+            $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        },
+        onLive: (txt) => {
+          if ($('ytShadowResult')) {
+            $('ytShadowResult').innerHTML = `<div class="dark-card" style="padding:12px; font-size:12.5px;">🔴 <strong>Merekam:</strong> <em>"${esc(txt)}"</em><br/><span class="muted">Pencet <b>⏹ Selesai</b> kalau udah.</span></div>`;
+          }
+        },
+        onResult: (heard, audioUrl) => {
+          $('ytShadowResult').innerHTML = renderGaugeHtml(target, heard, audioUrl);
+          $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       });
     };
 
@@ -1529,10 +1618,19 @@
     $('chatSendBtn').addEventListener('click', sendMsg);
     $('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMsg(); });
     $('chatMicBtn').addEventListener('click', () => {
-      $('chatMicBtn').textContent = '🔴';
-      startMicRecognition('en-US', (heard) => {
-        $('chatInput').value = heard;
-      }, () => { $('chatMicBtn').textContent = '🎙️'; });
+      togglePatientMic('chat-mic', {
+        lang: 'en-US',
+        onState: (recOn) => {
+          if ($('chatMicBtn')) {
+            $('chatMicBtn').textContent = recOn ? '⏹' : '🎙️';
+            $('chatMicBtn').classList.toggle('orange', recOn);
+          }
+        },
+        onLive: (txt) => { if ($('chatInput')) $('chatInput').value = txt; },
+        onResult: (heard) => {
+          if ($('chatInput') && !heard.startsWith('(Suara terekam')) $('chatInput').value = heard;
+        }
+      });
     });
 
     renderMsgs();
@@ -1671,10 +1769,20 @@
       `, `${idx + 1}/${words.length}`);
       $('spkListen').onclick = () => speakText(w.speak || w.word, 'en-US', false);
       $('spkMic').onclick = () => {
-        $('spkMic').textContent = '🔴 Mendengarkan...';
-        startMicRecognition('en-US', (heard, audioUrl) => {
-          $('spkOut').innerHTML = renderGaugeHtml(w.speak || w.word, heard, audioUrl);
-        }, () => { $('spkMic').textContent = '🎙️ Ucapkan'; });
+        togglePatientMic(`kosakata-spk-${idx}`, {
+          lang: 'en-US',
+          onState: (recOn) => {
+            if ($('spkMic')) {
+              $('spkMic').textContent = recOn ? '⏹ Selesai' : '🎙️ Ucapkan';
+              $('spkMic').classList.toggle('orange', recOn);
+            }
+            if (recOn) $('spkOut').innerHTML = '<span class="muted">🔴 Merekam... klik <b>⏹ Selesai</b> kalau udah.</span>';
+          },
+          onLive: (txt) => { $('spkOut').innerHTML = `<span class="muted">🔴 Merekam: <em>"${esc(txt)}"</em></span>`; },
+          onResult: (heard, audioUrl) => {
+            $('spkOut').innerHTML = renderGaugeHtml(w.speak || w.word, heard, audioUrl);
+          }
+        });
       };
       $('spkNext').onclick = () => { idx++; renderSpeak(); };
     }
