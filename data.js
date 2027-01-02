@@ -225,10 +225,12 @@ window.SPEAK_DATA = {
     {
       id: 'v1',
       ytId: 'eIho2S0ZahI',
-      title: 'TED — How to Speak So That People Want to Listen',
+      title: 'TED — How to Speak So That People Want to Listen (Klip Pembuka)',
       category: 'Learn English',
       level: 'Menengah',
-      duration: '9:58',
+      duration: '0:48',
+      clipStart: 12,
+      clipEnd: 60,
       speakTag: true,
       transcript: [
         { t: 12, en: 'The human voice: It\'s the instrument we all play.', id: 'Suara manusia: ini adalah instrumen yang kita semua mainkan.' },
@@ -236,16 +238,21 @@ window.SPEAK_DATA = {
         { t: 19, en: 'It\'s the only one that can start a war or say "I love you."', id: 'Ini satu-satunya yang bisa memulai perang atau mengucapkan "Aku cinta kamu."' },
         { t: 23, en: 'And yet many people have the experience that when they speak, people don\'t listen to them.', id: 'Namun banyak orang mengalami saat mereka bicara, orang-orang tidak mendengarkan.' },
         { t: 29, en: 'And why is that? How can we speak powerfully to make change in the world?', id: 'Kenapa begitu? Bagaimana kita bisa bicara dengan kuat untuk membuat perubahan?' },
-        { t: 34, en: 'What I\'d like to suggest, there are a number of habits that we need to move away from.', id: 'Yang ingin aku sarankan, ada beberapa kebiasaan yang perlu kita tinggalkan.' }
+        { t: 34, en: 'What I\'d like to suggest, there are a number of habits that we need to move away from.', id: 'Yang ingin aku sarankan, ada beberapa kebiasaan yang perlu kita tinggalkan.' },
+        { t: 40, en: 'I\'ve assembled for your pleasure here seven deadly sins of speaking.', id: 'Aku sudah merangkum tujuh kesalahan fatal saat berbicara.' },
+        { t: 45, en: 'First, gossip: speaking ill of somebody who\'s not present.', id: 'Pertama, gosip: menjelekkan orang yang tidak ada di tempat.' },
+        { t: 51, en: 'Not a nice habit, and we know perfectly well the person gossiping five minutes later will be gossiping about us.', id: 'Bukan kebiasaan baik, dan kita tahu persis orang yang bergosip lima menit kemudian bakal menggosipkan kita.' }
       ]
     },
     {
       id: 'v2',
       ytId: 'hL1-340ODCM',
-      title: 'Zootopia — Flash the Sloth DMV Scene',
+      title: 'Zootopia — Flash the Sloth DMV Scene (Klip Penuh)',
       category: 'Movies & Cartoons',
       level: 'Menengah',
-      duration: '2:45',
+      duration: '0:46',
+      clipStart: 0,
+      clipEnd: 46,
       speakTag: true,
       transcript: [
         { t: 0, en: 'Flash is the fastest guy in there. If you need something done, he\'s on it.', id: 'Flash itu orang tercepat di sana. Kalau kamu butuh sesuatu beres, dia langsung kerjain.' },
@@ -254,62 +261,81 @@ window.SPEAK_DATA = {
         { t: 20, en: 'What? Are you saying that because he\'s a sloth, he can\'t be fast?', id: 'Apa? Kamu bilang karena dia kungkang, dia nggak bisa cepat?' },
         { t: 26, en: 'I thought in Zootopia, anyone could be anything.', id: 'Kukira di Zootopia, siapa pun bisa jadi apa pun.' },
         { t: 32, en: 'Flash, Flash, hundred-yard dash! Buddy, it\'s nice to see you.', id: 'Flash, Flash, pelari cepat! Sobat, senang ketemu kamu.' },
-        { t: 38, en: 'Nice to... see you... too.', id: 'Senang... ketemu kamu... juga.' }
+        { t: 39, en: 'Nice to... see you... too.', id: 'Senang... ketemu kamu... juga.' }
       ]
     },
     {
       id: 'v3',
       ytId: 'arj7oStGLkU',
-      title: 'TED — Inside the Mind of a Master Procrastinator',
+      title: 'TED — Inside the Mind of a Master Procrastinator (Klip Kuliah)',
       category: 'Most viral',
       level: 'Menengah',
-      duration: '14:03',
+      duration: '0:58',
+      clipStart: 12,
+      clipEnd: 70,
       speakTag: true,
       transcript: [
         { t: 12, en: 'So in college, I was a government major, which means I had to write a lot of papers.', id: 'Jadi waktu kuliah, aku jurusan pemerintahan, artinya aku harus nulis banyak makalah.' },
         { t: 19, en: 'Now, when a normal student writes a paper, they might spread the work out a little like this.', id: 'Nah, kalau mahasiswa normal nulis makalah, mereka membagi kerjanya sedikit demi sedikit seperti ini.' },
         { t: 27, en: 'So, you know, you get started maybe a little slowly, but you get enough done in the first week.', id: 'Jadi, kamu tahu, mulai agak pelan, tapi cukup banyak yang selesai di minggu pertama.' },
-        { t: 35, en: 'Everything stays civil. And I would want to do that like that.', id: 'Semuanya tetap terkendali. Dan aku sebenarnya mau ngerjain seperti itu juga.' }
+        { t: 35, en: 'Everything stays civil. And I would want to do that like that. That would be the plan.', id: 'Semuanya tetap terkendali. Dan aku sebenarnya mau ngerjain seperti itu juga. Itu rencananya.' },
+        { t: 43, en: 'I would have it all ready to go, but then, actually, the paper would come along, and then I would kind of do this.', id: 'Semua udah siap, tapi begitu tugas makalahnya beneran datang, aku malah ngerjainnya kayak gini.' },
+        { t: 52, en: 'And that would happen every single paper.', id: 'Dan itu terjadi di setiap makalah.' },
+        { t: 57, en: 'But then came my 90-page senior thesis, a paper you\'re supposed to spend a year on.', id: 'Tapi lalu datang skripsi 90 halamanku, makalah yang seharusnya dikerjakan setahun.' },
+        { t: 64, en: 'And I knew for a paper like that, my normal workflow was not an option. It was way too big a project.', id: 'Dan aku tahu buat makalah seperti itu, cara kerjaku yang biasa bukan pilihan. Proyeknya terlalu besar.' }
       ]
     },
     {
       id: 'v4',
       ytId: 'Ks-_Mh1QhMc',
-      title: 'TED — Your Body Language May Shape Who You Are',
+      title: 'TED — Your Body Language May Shape Who You Are (Klip Life Hack)',
       category: 'TED & Ideas',
       level: 'Menengah',
-      duration: '21:02',
+      duration: '0:52',
+      clipStart: 4,
+      clipEnd: 56,
       speakTag: true,
       transcript: [
         { t: 4, en: 'So I want to start by offering you a free, no-tech life hack.', id: 'Jadi aku mau mulai dengan nawarin kamu trik hidup gratis tanpa teknologi.' },
         { t: 10, en: 'And all it requires of you is this: that you change your posture for two minutes.', id: 'Dan yang dibutuhkan cuma ini: kamu ubah postur tubuhmu selama dua menit.' },
-        { t: 17, en: 'But before I give it away, I want to ask you to right now do a little audit of your body.', id: 'Tapi sebelum aku kasih tahu, aku mau minta kamu cek posisi tubuhmu sekarang juga.' }
+        { t: 16, en: 'But before I give it away, I want to ask you to right now do a little audit of your body and what you\'re doing with your body.', id: 'Tapi sebelum aku kasih tahu, aku mau minta kamu cek posisi tubuhmu sekarang juga.' },
+        { t: 25, en: 'So how many of you are sort of making yourselves smaller? Maybe you\'re hunching, crossing your legs, maybe wrapping your ankles.', id: 'Berapa banyak dari kalian yang mengecilkan tubuh? Mungkin membungkuk, menyilangkan kaki, atau melilit pergelangan kaki.' },
+        { t: 35, en: 'Sometimes we hold onto our arms like this. Sometimes we spread out. I see you.', id: 'Kadang kita memeluk lengan seperti ini. Kadang kita membuka lebar. Aku lihat kamu.' },
+        { t: 42, en: 'So I want you to pay attention to what you\'re doing right now.', id: 'Jadi aku mau kamu perhatikan apa yang lagi kamu lakukan sekarang.' },
+        { t: 47, en: 'We\'re going to come back to that in a few minutes, and I\'m hoping that if you learn to tweak this a little bit, it could significantly change the way your life unfolds.', id: 'Kita akan balik ke situ beberapa menit lagi, dan kuharap kalau kamu ubah sedikit aja, itu bisa mengubah jalan hidupmu.' }
       ]
     },
     {
       id: 'v5',
       ytId: 'fLJsdqxnZb0',
-      title: 'TED — The Happy Secret to Better Work',
+      title: 'TED — The Happy Secret to Better Work (Klip Masa Kecil)',
       category: 'TED & Ideas',
       level: 'Menengah',
-      duration: '12:20',
-      speakTag: false,
+      duration: '0:28',
+      clipStart: 14,
+      clipEnd: 42,
+      speakTag: true,
       transcript: [
         { t: 14, en: 'When I was seven years old and my sister was just five years old, we were playing on top of a bunk bed.', id: 'Waktu aku umur tujuh tahun dan adikku baru lima tahun, kami lagi main di atas ranjang tingkat.' },
-        { t: 22, en: 'I was two years older than her at the time — I mean, I\'m two years older than her now.', id: 'Aku dua tahun lebih tua dari dia waktu itu — maksudku, sekarang juga tetap dua tahun lebih tua.' }
+        { t: 22, en: 'I was two years older than my sister at the time — I mean, I\'m two years older than her now.', id: 'Aku dua tahun lebih tua dari adikku waktu itu — maksudku, sekarang juga tetap dua tahun lebih tua.' },
+        { t: 31, en: 'But at the time, that meant she had to do everything that I wanted to do, and I wanted to play war.', id: 'Tapi waktu itu, artinya dia harus ikut semua yang aku mau, dan aku mau main perang-perangan.' }
       ]
     },
     {
       id: 'v6',
       ytId: 'iCvmsMzlF7o',
-      title: 'TED — The Power of Vulnerability',
+      title: 'TED — The Power of Vulnerability (Klip Event Planner)',
       category: 'Vlogs & Bloggers',
       level: 'Menengah',
-      duration: '20:19',
+      duration: '0:36',
+      clipStart: 13,
+      clipEnd: 49,
       speakTag: true,
       transcript: [
-        { t: 13, en: 'So, I\'ll start with this: a couple years ago, an event planner called me.', id: 'Jadi, aku mulai dengan ini: beberapa tahun lalu, seorang penyelenggara acara meneleponku.' },
-        { t: 19, en: 'Because I was going to do a speaking event, and she said, "I\'m really struggling with how to write about you."', id: 'Karena aku mau mengisi acara bicara, dan dia bilang, "Aku bingung banget gimana nulis profil tentangmu."' }
+        { t: 13, en: 'So, I\'ll start with this: a couple years ago, an event planner called me because I was going to do a speaking event.', id: 'Jadi, aku mulai dengan ini: beberapa tahun lalu, penyelenggara acara meneleponku karena aku mau mengisi acara bicara.' },
+        { t: 21, en: 'And she called, and she said, "I\'m really struggling with how to write about you on the little flyer."', id: 'Dan dia menelepon, bilang, "Aku kesulitan banget gimana nulis tentangmu di brosur kecilnya."' },
+        { t: 29, en: 'And I thought, "Well, what\'s the struggle?"', id: 'Dan aku mikir, "Lho, apa susahnya?"' },
+        { t: 34, en: 'And she said, "Well, I saw you speak, and I\'m going to call you a researcher, I think, but I\'m afraid if I call you a researcher, no one will come, because they\'ll think you\'re boring and irrelevant."', id: 'Dan dia bilang, "Aku lihat kamu bicara, kupikir aku sebut kamu peneliti, tapi aku takut nggak ada yang datang karena mereka kira kamu membosankan dan nggak relevan."' }
       ]
     }
   ],
