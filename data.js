@@ -222,6 +222,7 @@ window.SPEAK_DATA = {
   ],
 
   videos: [
+    ...(window.RIZA_VIDEO ? [window.RIZA_VIDEO] : []),
     {
       id: 'v1',
       ytId: 'EIDV4lVoIzI',
@@ -566,7 +567,31 @@ window.SPEAK_DATA = {
     cheaper: { meaning: 'lebih murah', ipa: '/ˈtʃiːpər/', desc: 'i panjang (chiper), r halus.', ex: 'Cooking at home is cheaper.', exId: 'Masak di rumah lebih murah.' },
     recommend: { meaning: 'merekomendasikan', ipa: '/ˌrekəˈmend/', desc: 'd akhir ringan tapi tetap ada.', ex: 'I recommend ordering something simple.', exId: 'Aku sarankan pesan sesuatu yang simpel.' },
     glad: { meaning: 'senang / lega', ipa: '/ɡlæd/', desc: 'g & d ringan.', ex: 'I\'m glad you said hello.', exId: 'Aku senang kamu menyapa.' },
-    worries: { meaning: 'khawatir (no worries = santai)', ipa: '/ˈwɜːriz/', desc: 'Akhiran -s bunyi z (woriz).', ex: 'No worries, it\'s not a big deal.', exId: 'Santai aja, bukan masalah besar.' }
+    worries: { meaning: 'khawatir (no worries = santai)', ipa: '/ˈwɜːriz/', desc: 'Akhiran -s bunyi z (woriz).', ex: 'No worries, it\'s not a big deal.', exId: 'Santai aja, bukan masalah besar.' },
+    // Key words from Life Of Riza - Lessons I Learned From My 20s
+    decade: { meaning: 'dekade (10 tahun)', ipa: '/ˈdekeɪd/', desc: 'd ringan; -de akhir tetap terdengar ringan.', ex: 'It\'s a beautiful, messy decade.', exId: 'Ini dekade yang indah sekaligus berantakan.' },
+    figure: { meaning: 'mencari tahu / memecahkan (figure out)', ipa: '/ˈfɪɡjər/', desc: 'f jelas bukan p; sering dipakai "figure it out".', ex: 'You can figure things out as you go.', exId: 'Kamu bisa cari jalan keluarnya sambil jalan.' },
+    journey: { meaning: 'perjalanan (hidup)', ipa: '/ˈdʒɜːrni/', desc: 'r halus Amerika (jer-ni).', ex: 'It\'s one long journey of becoming.', exId: 'Ini satu perjalanan panjang untuk bertumbuh.' },
+    lost: { meaning: 'tersesat / bingung arah', ipa: '/lɔːst/', desc: 'Akhiran -st tipis jangan hilang.', ex: 'At the beginning of my 20s, I was so lost.', exId: 'Di awal usia 20-anku, aku bingung banget.' },
+    identity: { meaning: 'jati diri / identitas', ipa: '/aɪˈdentəɾi/', desc: 'd ringan; t di tengah lunak mirip d tipis.', ex: 'I had no real sense of identity.', exId: 'Aku nggak punya jati diri yang jelas.' },
+    necessary: { meaning: 'perlu / penting banget', ipa: '/ˈnesəseri/', desc: 'Tekanan di awal: NE-se-se-ri.', ex: 'It was truly necessary for me to get away.', exId: 'Memang perlu banget buatku menjauh sejenak.' },
+    realize: { meaning: 'menyadari', ipa: '/ˈriːəlaɪz/', desc: 'Akhiran z jelas (ri-ə-laiz).', ex: 'I realized that I needed a break.', exId: 'Aku sadar aku butuh istirahat.' },
+    chasing: { meaning: 'mengejar', ipa: '/ˈtʃeɪsɪŋ/', desc: 'a meluncur /eɪ/ (chei-sing).', ex: 'It\'s easy to move through life chasing what\'s popular.', exId: 'Mudah sekali menjalani hidup cuma mengejar hal populer.' },
+    constantly: { meaning: 'terus-menerus', ipa: '/ˈkɑːnstəntli/', desc: 'Akhiran -ly jelas tapi ringan.', ex: 'I held myself back constantly.', exId: 'Aku terus-menerus menahan diriku sendiri.' },
+    surrounded: { meaning: 'dikelilingi', ipa: '/səˈraʊndɪd/', desc: 'd ringan ala Amerika.', ex: 'When you\'re constantly surrounded by opinions.', exId: 'Saat kamu terus dikelilingi opini orang.' },
+    opinions: { meaning: 'pendapat / opini', ipa: '/əˈpɪnjənz/', desc: 'Akhiran -s bunyi z.', ex: 'No noise, no outside opinions.', exId: 'Tanpa kebisingan, tanpa opini luar.' },
+    pivotal: { meaning: 'sangat penting / menentukan', ipa: '/ˈpɪvəɾəl/', desc: 'v bergetar; t lunak mirip d tipis (pi-ve-del).', ex: 'That was one of the most pivotal moments in my life.', exId: 'Itu salah satu momen paling menentukan dalam hidupku.' },
+    delayed: { meaning: 'menunda / tertunda', ipa: '/dɪˈleɪd/', desc: 'd ringan; lay meluncur /leɪ/; -d akhir tipis.', ex: 'Projects get delayed and life comes up.', exId: 'Proyek tertunda dan urusan hidup muncul.' },
+    confidence: { meaning: 'rasa percaya diri', ipa: '/ˈkɑːnfɪdəns/', desc: 'f jelas bukan p; akhiran -s jelas.', ex: 'Through repetition, you build confidence.', exId: 'Lewat pengulangan, kamu membangun percaya diri.' },
+    evidence: { meaning: 'bukti', ipa: '/ˈevɪdəns/', desc: 'v bergetar di bibir bawah (bukan efidens).', ex: 'You build evidence for yourself.', exId: 'Kamu membangun bukti buat dirimu sendiri.' },
+    uncomfortable: { meaning: 'tidak nyaman', ipa: '/ʌnˈkʌmftərbəl/', desc: 'Baca: an-kamf-ter-bel (bukan kom-for-te-bel).', ex: 'It was a constant feeling of being uncomfortable.', exId: 'Rasanya terus-menerus tidak nyaman.' },
+    intuition: { meaning: 'intuisi / firasat', ipa: '/ˌɪntuˈɪʃən/', desc: 'tion dibaca shən (in-tu-i-syen).', ex: 'Always try to trust that intuition.', exId: 'Selalu berusaha percaya intuisi itu.' },
+    intentional: { meaning: 'sengaja / punya niat jelas', ipa: '/ɪnˈtenʃənəl/', desc: 'in-ten-syen-el.', ex: 'It\'s important to be intentional with your time.', exId: 'Penting untuk sadar dan terarah soal waktumu.' },
+    priorities: { meaning: 'prioritas-prioritas', ipa: '/praɪˈɔːrəɾiz/', desc: 'Akhiran -s bunyi z.', ex: 'Be intentional with your time and priorities.', exId: 'Atur waktu dan prioritasmu dengan sadar.' },
+    sacrifice: { meaning: 'mengorbankan', ipa: '/ˈsækrəfaɪs/', desc: 'f jelas bukan p; akhir -s jelas.', ex: 'We often sacrifice a lot of small moments.', exId: 'Kita sering mengorbankan banyak momen kecil.' },
+    ordinary: { meaning: 'biasa / sehari-hari', ipa: '/ˈɔːrdəneri/', desc: 'd ringan, r Amerika halus.', ex: 'All those ordinary days added together.', exId: 'Semua hari biasa itu digabung jadi satu.' },
+    balance: { meaning: 'keseimbangan', ipa: '/ˈbæləns/', desc: 'b ringan; akhir -s jelas.', ex: 'You have to keep choosing balance.', exId: 'Kamu harus terus memilih keseimbangan.' },
+    eventually: { meaning: 'pada akhirnya', ipa: '/ɪˈventʃuəli/', desc: 'v bergetar; tu dibaca chu.', ex: 'Everything eventually comes together.', exId: 'Semuanya pada akhirnya menyatu dengan pas.' }
   },
 
   grammarDetectorRules: [
