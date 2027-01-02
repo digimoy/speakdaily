@@ -224,8 +224,195 @@ window.SPEAK_DATA = {
   videos: [
     {
       id: 'v1',
+      ytId: 'EIDV4lVoIzI',
+      title: 'Zootopia — Nick and Judy Meet Mr. Big (I Am a Cop, He\'s a Mime)',
+      category: 'Movies & Cartoons',
+      level: 'Menengah',
+      duration: '0:52',
+      clipStart: 0,
+      clipEnd: 52,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'I trusted you, Nicky. I welcomed you into my home.', id: 'Aku mempercayaimu, Nicky. Aku menyambutmu di rumahku.' },
+        { t: 6, en: 'We broke bread together. Grandmama made you a cannoli.', id: 'Kita makan bersama. Nenek membuatkanmu cannoli.' },
+        { t: 12, en: 'And how did you repay my generosity? With a skunk-butt rug.', id: 'Dan bagaimana kamu membalas kebaikanku? Dengan karpet pantat sigung.' },
+        { t: 18, en: 'I told you never to show your face here again, but here you are.', id: 'Sudah kubilang jangan pernah tunjukkan mukamu lagi di sini, tapi kamu malah datang.' },
+        { t: 25, en: 'What are you? A performer? What\'s with the costume?', id: 'Kamu ini apa? Penghibur? Ada apa dengan kostum itu?' },
+        { t: 31, en: 'Mime! She is a mime! You can\'t speak if you\'re a mime.', id: 'Pantomim! Dia pantomim! Kamu nggak boleh bicara kalau kamu pantomim.' },
+        { t: 37, en: 'No, I am a cop. And I\'m on the Emmitt Otterton case.', id: 'Tidak, aku polisi. Dan aku menangani kasus Emmitt Otterton.' },
+        { t: 43, en: 'I\'m going to find out what you did to that otter if it\'s the last thing I do!', id: 'Aku akan mencari tahu apa yang kamu lakukan pada berang-berang itu bagaimanapun caranya!' }
+      ]
+    },
+    {
+      id: 'v2',
+      ytId: 'hL1-340ODCM',
+      title: 'Zootopia — Flash the Sloth DMV Scene',
+      category: 'Movies & Cartoons',
+      level: 'Menengah',
+      duration: '0:46',
+      clipStart: 0,
+      clipEnd: 46,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Flash is the fastest guy in there. If you need something done, he\'s on it.', id: 'Flash itu orang tercepat di sana. Kalau kamu butuh sesuatu beres, dia langsung kerjain.' },
+        { t: 6, en: 'I hope so. We are really fighting the clock and every minute counts.', id: 'Semoga ya. Kita beneran dikejar waktu dan setiap menit berharga.' },
+        { t: 12, en: 'Wait. They\'re all sloths? You said this was going to be quick!', id: 'Tunggu. Mereka semua kungkang? Katamu ini bakal cepat!' },
+        { t: 20, en: 'What? Are you saying that because he\'s a sloth, he can\'t be fast?', id: 'Apa? Kamu bilang karena dia kungkang, dia nggak bisa cepat?' },
+        { t: 26, en: 'I thought in Zootopia, anyone could be anything.', id: 'Kukira di Zootopia, siapa pun bisa jadi apa pun.' },
+        { t: 32, en: 'Flash, Flash, hundred-yard dash! Buddy, it\'s nice to see you.', id: 'Flash, Flash, pelari cepat! Sobat, senang ketemu kamu.' },
+        { t: 39, en: 'Nice to... see you... too.', id: 'Senang... ketemu kamu... juga.' }
+      ]
+    },
+    {
+      id: 'v3',
+      ytId: 'xYUw8ESMXoc',
+      title: 'Coco — Mama Coco Remembers (Official Pixar Clip)',
+      category: 'Most viral',
+      level: 'Dasar–Menengah',
+      duration: '0:45',
+      clipStart: 0,
+      clipEnd: 45,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Mama Coco, please, don\'t forget him.', id: 'Mama Coco, tolong, jangan lupakan dia.' },
+        { t: 8, en: 'Remember me, though I have to say goodbye.', id: 'Ingatlah aku, meski aku harus mengucapkan selamat tinggal.' },
+        { t: 16, en: 'Remember me, don\'t let it make you cry.', id: 'Ingatlah aku, jangan biarkan itu membuatmu menangis.' },
+        { t: 24, en: 'For even if I\'m far away, I hold you in my heart.', id: 'Karena meski aku jauh, aku selalu menyimpannya di hatiku.' },
+        { t: 33, en: 'I sing a secret song to you each night we are apart.', id: 'Aku menyanyikan lagu rahasia untukmu setiap malam kita terpisah.' }
+      ]
+    },
+    {
+      id: 'v4',
+      ytId: '79DijItQXMM',
+      title: 'Moana — You\'re Welcome (Dwayne Johnson Official)',
+      category: 'Most viral',
+      level: 'Menengah',
+      duration: '0:48',
+      clipStart: 0,
+      clipEnd: 48,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Okay, okay, I see what\'s happening here.', id: 'Oke, oke, aku paham apa yang terjadi di sini.' },
+        { t: 7, en: 'You\'re face to face with greatness, and it\'s strange.', id: 'Kamu berhadapan langsung dengan kehebatan, dan itu terasa aneh.' },
+        { t: 14, en: 'You don\'t even know how you feel. It\'s adorable!', id: 'Kamu bahkan nggak tahu perasaanmu sendiri. Menggemaskan!' },
+        { t: 21, en: 'Well, it\'s nice to see that humans never change.', id: 'Yah, senang melihat bahwa manusia tidak pernah berubah.' },
+        { t: 28, en: 'Open your eyes, let\'s begin. Yes, it\'s really me, it\'s Maui: breathe it in!', id: 'Buka matamu, ayo mulai. Ya, ini beneran aku, Maui: rasakan!' },
+        { t: 36, en: 'What can I say except "You\'re welcome" for the tides, the sun, the sky?', id: 'Apa lagi yang bisa kukatakan selain "Sama-sama" untuk pasang surut, matahari, dan langit?' }
+      ]
+    },
+    {
+      id: 'v5',
+      ytId: '93lrosBEW-Q',
+      title: 'Moana — Tamatoa\'s Shiny Cave (Official Video)',
+      category: 'Most viral',
+      level: 'Menengah',
+      duration: '0:45',
+      clipStart: 0,
+      clipEnd: 45,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Well, Tamatoa hasn\'t always been this glam.', id: 'Yah, Tamatoa nggak selalu semewah ini.' },
+        { t: 8, en: 'I was a drab little crab once.', id: 'Aku dulu cuma kepiting kecil yang kusam.' },
+        { t: 15, en: 'Now I know I can be happy as a clam, because I\'m beautiful, baby!', id: 'Sekarang aku tahu aku bisa bahagia, karena aku menawan!' },
+        { t: 24, en: 'Did your granny say listen to your heart? Be who you are on the inside?', id: 'Apakah nenekmu bilang dengarkan hatimu? Jadilah dirimu sendiri di dalam?' },
+        { t: 34, en: 'I need three words to tear her argument apart: your granny lied!', id: 'Aku cuma butuh tiga kata buat mematahkan argumennya: nenekmu bohong!' }
+      ]
+    },
+    {
+      id: 'v6',
+      ytId: 's3Co3y--8gY',
+      title: 'Inside Out — Family Dinner Scene (How Was School?)',
+      category: 'Movies & Cartoons',
+      level: 'Dasar–Menengah',
+      duration: '0:46',
+      clipStart: 0,
+      clipEnd: 46,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Let\'s probe, but keep it subtle so she doesn\'t notice.', id: 'Ayo kita selidiki, tapi pelan-pelan biar dia nggak sadar.' },
+        { t: 7, en: 'So, how was the first day of school?', id: 'Jadi, gimana hari pertama sekolahmu?' },
+        { t: 13, en: 'She\'s probing us! You pretend to be Joy.', id: 'Dia lagi nyelidikin kita! Kamu pura-pura jadi Joy.' },
+        { t: 20, en: 'It was fine, I guess. I don\'t know.', id: 'Biasa aja sih, kurasa. Aku nggak tahu.' },
+        { t: 27, en: 'Oh, very smooth. That was just like Joy.', id: 'Oh, mulus banget. Persis banget kayak Joy.' },
+        { t: 34, en: 'Something is definitely going on. She\'s never acted like this before.', id: 'Pasti ada sesuatu yang terjadi. Dia nggak pernah bersikap seperti ini sebelumnya.' },
+        { t: 40, en: 'Riley, is everything okay?', id: 'Riley, semuanya baik-baik aja?' }
+      ]
+    },
+    {
+      id: 'v7',
+      ytId: 'lsEPqUmHDTo',
+      title: 'Ratatouille — Anton Ego Tastes Ratatouille',
+      category: 'Movies & Cartoons',
+      level: 'Menengah',
+      duration: '0:42',
+      clipStart: 0,
+      clipEnd: 42,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Tonight, I want to be surprised.', id: 'Malam ini, aku ingin dibuat terkejut.' },
+        { t: 10, en: 'The food reminds him of home right away.', id: 'Makanannya langsung mengingatkannya pada rumah.' },
+        { t: 22, en: 'In that moment, everything becomes quiet and comfortable.', id: 'Di momen itu, semuanya menjadi tenang dan nyaman.' },
+        { t: 32, en: 'Sometimes a simple homemade meal means more than anything expensive.', id: 'Kadang masakan rumahan sederhana lebih berarti daripada makanan mahal.' }
+      ]
+    },
+    {
+      id: 'v8',
+      ytId: 'KcK_RuuEwkg',
+      title: 'Toy Story — Woody Meets Buzz Lightyear',
+      category: 'Movies & Cartoons',
+      level: 'Dasar–Menengah',
+      duration: '0:48',
+      clipStart: 0,
+      clipEnd: 48,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Hello! I think the word you\'re searching for is Space Ranger.', id: 'Halo! Kurasa kata yang kamu cari adalah Space Ranger.' },
+        { t: 10, en: 'The word I\'m searching for, I can\'t say because there are preschool toys present.', id: 'Kata yang kucari nggak bisa kuucapkan karena ada mainan anak kecil di sini.' },
+        { t: 20, en: 'Gettin\' kind of tense, aren\'t ya?', id: 'Mulai agak tegang ya?' },
+        { t: 28, en: 'Whoa, you have a laser! How come you don\'t have a laser, Woody?', id: 'Wah, kamu punya laser! Kok kamu nggak punya laser, Woody?' },
+        { t: 38, en: 'It\'s not a laser! It\'s a little lightbulb that blinks!', id: 'Itu bukan laser! Itu cuma lampu kecil yang kedap-kedip!' }
+      ]
+    },
+    {
+      id: 'v9',
+      ytId: 'dGLObch14e4',
+      title: 'Friends — Joey Doesn\'t Share Food! (Classic Sitcom)',
+      category: 'Most viral',
+      level: 'Dasar–Menengah',
+      duration: '0:45',
+      clipStart: 0,
+      clipEnd: 45,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'So, how was your date last night?', id: 'Jadi, gimana kencanmu semalam?' },
+        { t: 8, en: 'She was really nice, until she reached over and took some fries off my plate!', id: 'Dia baik banget, sampai dia ngambil kentang goreng dari piringku!' },
+        { t: 18, en: 'Wait, you got upset over a few fries? It\'s not a big deal!', id: 'Tunggu, kamu kesal cuma gara-gara beberapa kentang goreng? Bukan masalah besar!' },
+        { t: 28, en: 'I\'m not even sorry! Joey doesn\'t share food!', id: 'Aku bahkan nggak menyesal! Joey nggak pernah berbagi makanan!' },
+        { t: 36, en: 'If you want fries, just order your own food!', id: 'Kalau kamu mau kentang goreng, pesan aja makananmu sendiri!' }
+      ]
+    },
+    {
+      id: 'v10',
+      ytId: 'I_tRSrPru94',
+      title: 'BBC Learning English — Easy Everyday Conversations (Ep. 1)',
+      category: 'Learn English',
+      level: 'Dasar–Menengah',
+      duration: '0:50',
+      clipStart: 0,
+      clipEnd: 50,
+      speakTag: true,
+      transcript: [
+        { t: 0, en: 'Hi! Nice to meet you. How\'s your day going?', id: 'Hai! Senang kenalan denganmu. Gimana harimu?' },
+        { t: 10, en: 'Pretty good, thanks! By the way, where are you from?', id: 'Cukup baik, makasih! Ngomong-ngomong, kamu berasal dari mana?' },
+        { t: 22, en: 'I live nearby. I usually walk to work in the morning.', id: 'Aku tinggal di dekat sini. Aku biasanya jalan kaki ke kantor pagi-pagi.' },
+        { t: 34, en: 'That sounds great! Do you want to grab a coffee later?', id: 'Kedengarannya seru! Kamu mau beli kopi bareng nanti?' },
+        { t: 43, en: 'Sounds good! Let\'s go after work.', id: 'Sip, oke! Ayo kita pergi habis kerja.' }
+      ]
+    },
+    {
+      id: 'v11',
       ytId: 'eIho2S0ZahI',
-      title: 'TED — How to Speak So That People Want to Listen (Klip Pembuka)',
+      title: 'TED — How to Speak So That People Want to Listen',
       category: 'Learn English',
       level: 'Menengah',
       duration: '0:48',
@@ -245,30 +432,10 @@ window.SPEAK_DATA = {
       ]
     },
     {
-      id: 'v2',
-      ytId: 'hL1-340ODCM',
-      title: 'Zootopia — Flash the Sloth DMV Scene (Klip Penuh)',
-      category: 'Movies & Cartoons',
-      level: 'Menengah',
-      duration: '0:46',
-      clipStart: 0,
-      clipEnd: 46,
-      speakTag: true,
-      transcript: [
-        { t: 0, en: 'Flash is the fastest guy in there. If you need something done, he\'s on it.', id: 'Flash itu orang tercepat di sana. Kalau kamu butuh sesuatu beres, dia langsung kerjain.' },
-        { t: 6, en: 'I hope so. We are really fighting the clock and every minute counts.', id: 'Semoga ya. Kita beneran dikejar waktu dan setiap menit berharga.' },
-        { t: 12, en: 'Wait. They\'re all sloths? You said this was going to be quick!', id: 'Tunggu. Mereka semua kungkang? Katamu ini bakal cepat!' },
-        { t: 20, en: 'What? Are you saying that because he\'s a sloth, he can\'t be fast?', id: 'Apa? Kamu bilang karena dia kungkang, dia nggak bisa cepat?' },
-        { t: 26, en: 'I thought in Zootopia, anyone could be anything.', id: 'Kukira di Zootopia, siapa pun bisa jadi apa pun.' },
-        { t: 32, en: 'Flash, Flash, hundred-yard dash! Buddy, it\'s nice to see you.', id: 'Flash, Flash, pelari cepat! Sobat, senang ketemu kamu.' },
-        { t: 39, en: 'Nice to... see you... too.', id: 'Senang... ketemu kamu... juga.' }
-      ]
-    },
-    {
-      id: 'v3',
+      id: 'v12',
       ytId: 'arj7oStGLkU',
-      title: 'TED — Inside the Mind of a Master Procrastinator (Klip Kuliah)',
-      category: 'Most viral',
+      title: 'TED — Inside the Mind of a Master Procrastinator',
+      category: 'TED & Ideas',
       level: 'Menengah',
       duration: '0:58',
       clipStart: 12,
@@ -286,9 +453,9 @@ window.SPEAK_DATA = {
       ]
     },
     {
-      id: 'v4',
+      id: 'v13',
       ytId: 'Ks-_Mh1QhMc',
-      title: 'TED — Your Body Language May Shape Who You Are (Klip Life Hack)',
+      title: 'TED — Your Body Language May Shape Who You Are',
       category: 'TED & Ideas',
       level: 'Menengah',
       duration: '0:52',
@@ -306,25 +473,9 @@ window.SPEAK_DATA = {
       ]
     },
     {
-      id: 'v5',
-      ytId: 'fLJsdqxnZb0',
-      title: 'TED — The Happy Secret to Better Work (Klip Masa Kecil)',
-      category: 'TED & Ideas',
-      level: 'Menengah',
-      duration: '0:28',
-      clipStart: 14,
-      clipEnd: 42,
-      speakTag: true,
-      transcript: [
-        { t: 14, en: 'When I was seven years old and my sister was just five years old, we were playing on top of a bunk bed.', id: 'Waktu aku umur tujuh tahun dan adikku baru lima tahun, kami lagi main di atas ranjang tingkat.' },
-        { t: 22, en: 'I was two years older than my sister at the time — I mean, I\'m two years older than her now.', id: 'Aku dua tahun lebih tua dari adikku waktu itu — maksudku, sekarang juga tetap dua tahun lebih tua.' },
-        { t: 31, en: 'But at the time, that meant she had to do everything that I wanted to do, and I wanted to play war.', id: 'Tapi waktu itu, artinya dia harus ikut semua yang aku mau, dan aku mau main perang-perangan.' }
-      ]
-    },
-    {
-      id: 'v6',
+      id: 'v14',
       ytId: 'iCvmsMzlF7o',
-      title: 'TED — The Power of Vulnerability (Klip Event Planner)',
+      title: 'TED — The Power of Vulnerability (Event Planner)',
       category: 'Vlogs & Bloggers',
       level: 'Menengah',
       duration: '0:36',
