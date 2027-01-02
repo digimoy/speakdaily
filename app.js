@@ -79,8 +79,8 @@
   let activeRecorderCleanup = null;
   let activeMicSession = null;
 
-  // Patient manual Start/Stop recorder: stays open until user clicks Stop,
-  // auto-restarts SpeechRecognition on silence pauses, and records full audio Blob.
+  // Patient manual Start/Stop recorder with live volume detection, proper SpeechRecognition
+  // flush wait, honest error diagnostics, and full audio Blob recording.
   function togglePatientMic(sessionKey, { lang = 'en-US', onLive, onResult, onState }) {
     if (activeMicSession && activeMicSession.key === sessionKey) {
       activeMicSession.stop();
@@ -102,25 +102,38 @@
     let finished = false;
     let finalParts = [];
     let latestInterim = '';
+    let speechError = null;
+    let speechActive = false;
     let mediaRecorder = null;
     let mediaStream = null;
     let audioChunks = [];
+    let audioCtx = null;
+    let volTimer = null;
+    let peakVol = 0;
+    let startedAt = Date.now();
     let rec = null;
     let restartTimer = null;
+    let pendingAudioUrl = null;
+    let mediaDone = false;
+    let speechDone = !SR;
 
     const getFullText = () => [...finalParts, latestInterim].join(' ').replace(/\s+/g, ' ').trim();
 
-    const complete = (audioUrl) => {
-      if (finished) return;
+    const tryFinish = () => {
+      if (finished || !userStopped) return;
+      if (!mediaDone || !speechDone) return;
       finished = true;
       clearTimeout(restartTimer);
+      clearInterval(volTimer);
+      if (audioCtx) { try { audioCtx.close(); } catch {} }
       if (mediaStream) mediaStream.getTracks().forEach((t) => t.stop());
       if (activeMicSession && activeMicSession.key === sessionKey) activeMicSession = null;
       activeRecorderCleanup = null;
       if (onState) onState(false);
       if (!cancelled) {
         const text = getFullText();
-        onResult(text || '(Suara terekam — putar di bawah untuk cek sendiri)', audioUrl);
+        const durationSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+        onResult(text, pendingAudioUrl, { speechError, hadAudio: peakVol > 6 || !!text, durationSec });
       }
     };
 
@@ -128,15 +141,27 @@
       if (userStopped) return;
       userStopped = true;
       clearTimeout(restartTimer);
-      if (rec) { try { rec.stop(); } catch {} }
+      clearInterval(volTimer);
+
+      if (rec && speechActive) {
+        try { rec.stop(); } catch { speechDone = true; }
+        // Safety timeout so we never hang waiting for SpeechRecognition flush
+        setTimeout(() => { speechDone = true; tryFinish(); }, 650);
+      } else {
+        speechDone = true;
+      }
+
       if (mediaRecorder && mediaRecorder.state === 'recording') {
         mediaRecorder.onstop = () => {
           const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-          complete(URL.createObjectURL(blob));
+          pendingAudioUrl = blob.size > 0 ? URL.createObjectURL(blob) : null;
+          mediaDone = true;
+          tryFinish();
         };
-        try { mediaRecorder.stop(); } catch { complete(null); }
+        try { mediaRecorder.stop(); } catch { mediaDone = true; tryFinish(); }
       } else {
-        complete(null);
+        mediaDone = true;
+        tryFinish();
       }
     };
 
@@ -150,12 +175,13 @@
     if (onState) onState(true);
 
     const startSpeech = () => {
-      if (!SR || userStopped) return;
+      if (!SR || userStopped) { speechDone = true; return; }
       rec = new SR();
       rec.lang = lang;
       rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
+      rec.onstart = () => { speechActive = true; };
       rec.onresult = (e) => {
         let interim = '';
         for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -164,24 +190,34 @@
           else interim += t;
         }
         latestInterim = interim.trim();
-        if (onLive) onLive(getFullText());
+        if (onLive) onLive(getFullText(), peakVol);
       };
       rec.onerror = (e) => {
+        speechError = e.error;
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
           showToast('Izin mic ditolak browser. Aktifkan izin mikrofon dulu.');
           cancelAll();
         }
       };
       rec.onend = () => {
+        speechActive = false;
         if (!userStopped && !cancelled) {
+          // Do not spin-loop if browser has no speech service (network error)
+          if (speechError === 'network' || speechError === 'service-not-allowed') {
+            speechDone = true;
+            return;
+          }
           restartTimer = setTimeout(() => {
             if (!userStopped && !cancelled) {
               try { startSpeech(); } catch {}
             }
-          }, 180);
+          }, 200);
+        } else {
+          speechDone = true;
+          tryFinish();
         }
       };
-      try { rec.start(); } catch {}
+      try { rec.start(); } catch { speechDone = true; }
     };
 
     if (hasMedia) {
@@ -194,13 +230,43 @@
         mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.start();
+
+        // Live mic volume meter so user immediately sees mic hears their voice
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            audioCtx = new AC();
+            const src = audioCtx.createMediaStreamSource(stream);
+            const analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            const dataArr = new Uint8Array(analyser.frequencyBinCount);
+            volTimer = setInterval(() => {
+              analyser.getByteTimeDomainData(dataArr);
+              let maxDev = 0;
+              for (let i = 0; i < dataArr.length; i++) {
+                const dev = Math.abs(dataArr[i] - 128);
+                if (dev > maxDev) maxDev = dev;
+              }
+              if (maxDev > peakVol) peakVol = maxDev;
+              if (onLive && !userStopped) onLive(getFullText(), maxDev);
+            }, 180);
+          }
+        } catch {}
+
         startSpeech();
-      }).catch(() => {
+      }).catch((err) => {
+        speechError = err?.name === 'NotAllowedError' ? 'not-allowed' : 'audio-capture';
         startSpeech();
       });
     } else {
       startSpeech();
     }
+  }
+
+  function renderVolBars(vol = 0) {
+    const lvl = Math.min(5, Math.max(1, Math.ceil(vol / 10)));
+    return '▁▂▃▅▇'.slice(0, lvl).padEnd(5, '·');
   }
 
   function getAllDays() {
@@ -515,29 +581,58 @@
     return { grade: 'Bener', cls: 'grade-bener', notes: ['Struktur & pilihan kata sudah tepat.'] };
   }
 
-  function renderGaugeHtml(targetText, heardText, audioUrl = null, ytClip = null) {
+  function renderGaugeHtml(targetText, heardText, audioUrl = null, ytClip = null, meta = {}) {
     const cleanWord = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
-    const heardSet = new Set(heardText.split(/\s+/).map(cleanWord).filter(Boolean));
     const origWords = targetText.split(/\s+/);
-    let hits = 0;
-    const missedWords = [];
-    const spans = origWords.map((w) => {
-      const cw = cleanWord(w);
-      const ok = !cw || heardSet.has(cw);
-      if (ok && cw) hits++;
-      if (!ok && cw && !missedWords.includes(cw)) missedWords.push(cw);
-      return `<span class="${ok ? 'gw-ok' : 'gw-fix'}">${esc(w)}</span>`;
-    }).join(' ');
-    const total = Math.max(1, origWords.filter((w) => cleanWord(w)).length);
-    const pct = Math.round((hits / total) * 100);
+    const hasTranscript = !!(heardText && heardText.trim() && !heardText.startsWith('(Suara terekam'));
+
+    let pct = 0;
+    let spans = '';
+    let focusWords = [];
+
+    if (hasTranscript) {
+      const heardSet = new Set(heardText.split(/\s+/).map(cleanWord).filter(Boolean));
+      let hits = 0;
+      spans = origWords.map((w) => {
+        const cw = cleanWord(w);
+        const ok = !cw || heardSet.has(cw);
+        if (ok && cw) hits++;
+        if (!ok && cw && !focusWords.includes(cw)) focusWords.push(cw);
+        return `<span class="${ok ? 'gw-ok' : 'gw-fix'}">${esc(w)}</span>`;
+      }).join(' ');
+      const total = Math.max(1, origWords.filter((w) => cleanWord(w)).length);
+      pct = Math.round((hits / total) * 100);
+    } else {
+      // Pick the trickiest anti-medhok words from the target sentence so user ALWAYS gets pronunciation feedback
+      spans = origWords.map((w) => `<span style="color:#e4e4e7;">${esc(w)}</span>`).join(' ');
+      focusWords = origWords
+        .map(cleanWord)
+        .filter((cw) => cw.length >= 4 && !STOP_WORDS.has(cw.replace(/'/g, '')))
+        .filter((cw, idx, arr) => arr.indexOf(cw) === idx)
+        .slice(0, 5);
+    }
+
     const arcLen = 220;
     const offset = (arcLen * (1 - pct / 100)).toFixed(1);
 
-    const fixHtml = missedWords.length
+    let diagBanner = '';
+    if (!hasTranscript) {
+      if (meta.speechError === 'network') {
+        diagBanner = `<div class="vocab-tip" style="text-align:left; background:rgba(245,158,11,0.14); color:#fde68a;">⚠️ Browser yang dipakai sekarang tidak terhubung ke mesin transkrip suara otomatis (error: network). Rekaman suaramu tetap tersimpan di bawah untuk dibandingin langsung dengan <b>🎬 Asli YT</b>. Untuk skor <b>% otomatis</b>, buka link ini di <b>Google Chrome / Safari HP</b>.</div>`;
+      } else if (meta.speechError === 'not-allowed') {
+        diagBanner = `<div class="vocab-tip" style="text-align:left; background:rgba(239,68,68,0.16); color:#fca5a5;">⚠️ Izin mikrofon masih diblokir browser. Klik ikon gembok di address bar lalu izinkan Mikrofon.</div>`;
+      } else if (meta.hadAudio === false) {
+        diagBanner = `<div class="vocab-tip" style="text-align:left; background:rgba(245,158,11,0.14); color:#fde68a;">⚠️ Suara mic belum terdeteksi masuk (terlalu pelan atau mic sedang mute). Coba bicara lebih dekat ke mic lalu tekan <b>⏹ Selesai</b>.</div>`;
+      } else {
+        diagBanner = `<div class="vocab-tip" style="text-align:left; background:rgba(245,158,11,0.14); color:#fde68a;">⚠️ Teks belum terbaca otomatis, tapi rekaman suaramu sudah tersimpan di bawah—putar <b>🎬 Asli YT</b> lalu bandingkan langsung sama suaramu!</div>`;
+      }
+    }
+
+    const fixHtml = focusWords.length
       ? `
         <div class="speech-fix-list">
-          <div style="font-size:12px; font-weight:700; color:#ff9c52;">🔍 Koreksi Pengucapan (${missedWords.length} kata masih meleset):</div>
-          ${missedWords.slice(0, 5).map((mw) => {
+          <div style="font-size:12px; font-weight:700; color:#ff9c52;">🔍 ${hasTranscript ? `Koreksi Pengucapan (${focusWords.length} kata masih meleset)` : `Fokus Cek Pengucapan Anti-Medhok (${focusWords.length} kata kunci)`}:</div>
+          ${focusWords.slice(0, 5).map((mw) => {
             const c = getPhoneticCorrection(mw);
             return `
               <div class="speech-fix-row">
@@ -556,15 +651,17 @@
     return `
       <div class="gauge-card">
         <div class="muted" style="font-size:11.5px; margin-bottom:10px; text-align:left;">✨ Umpan balik &amp; koreksi suara</div>
-        <div class="gauge-svg-wrap">
-          <svg viewBox="0 0 180 105" width="170" height="98">
-            <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#2c2c34" stroke-width="12" stroke-linecap="round" />
-            <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#ff7300" stroke-width="12" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${offset}" />
-          </svg>
-          <div class="gauge-pct">${pct}%</div>
-        </div>
+        ${hasTranscript ? `
+          <div class="gauge-svg-wrap">
+            <svg viewBox="0 0 180 105" width="170" height="98">
+              <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#2c2c34" stroke-width="12" stroke-linecap="round" />
+              <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#ff7300" stroke-width="12" stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${offset}" />
+            </svg>
+            <div class="gauge-pct">${pct}%</div>
+          </div>
+        ` : ''}
         <div class="gauge-words">${spans}</div>
-        <div class="muted" style="font-size:12px; margin-top:10px;">Terdengar: <em>"${esc(heardText)}"</em></div>
+        ${hasTranscript ? `<div class="muted" style="font-size:12px; margin-top:10px;">Terdengar: <em>"${esc(heardText)}"</em></div>` : diagBanner}
         ${audioUrl ? `
           <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
@@ -1017,15 +1114,15 @@
             b.classList.toggle('orange', recOn);
             if (recOn) out.innerHTML = '<span class="muted">🔴 Merekam... santai aja, klik <b>⏹ Selesai</b> kalau udah beres ngomong.</span>';
           },
-          onLive: (txt) => {
-            out.innerHTML = `<span class="muted">🔴 Merekam: <em>"${esc(txt)}"</em> (klik <b>⏹ Selesai</b> kalau udah)</span>`;
+          onLive: (txt, vol) => {
+            out.innerHTML = `<span class="muted">🔴 Mic aktif <code style="color:#ff851b;">${renderVolBars(vol)}</code> ${txt ? `<em>"${esc(txt)}"</em>` : '(lagi dengerin...)'} · klik <b>⏹ Selesai</b></span>`;
           },
-          onResult: (heard, audioUrl) => {
+          onResult: (heard, audioUrl, meta) => {
             const sItem = day.shadowing[idx];
             const clip = (hasYt && typeof sItem.t === 'number')
               ? { startT: sItem.t, endT: typeof sItem.endT === 'number' ? sItem.endT : sItem.t + 6 }
               : null;
-            out.innerHTML = renderGaugeHtml(target, heard, audioUrl, clip);
+            out.innerHTML = renderGaugeHtml(target, heard, audioUrl, clip, meta);
           }
         });
       });
@@ -1483,13 +1580,13 @@
             $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         },
-        onLive: (txt) => {
+        onLive: (txt, vol) => {
           if ($('ytShadowResult')) {
-            $('ytShadowResult').innerHTML = `<div class="dark-card" style="padding:12px; font-size:12.5px;">🔴 <strong>Merekam:</strong> <em>"${esc(txt)}"</em><br/><span class="muted">Pencet <b>⏹ Selesai</b> kalau udah.</span></div>`;
+            $('ytShadowResult').innerHTML = `<div class="dark-card" style="padding:12px; font-size:12.5px;">🔴 <strong>Mic aktif</strong> <code style="color:#ff851b;">${renderVolBars(vol)}</code> ${txt ? `<em>"${esc(txt)}"</em>` : '<span class="muted">(suara masuk...)</span>'}<br/><span class="muted">Pencet <b>⏹ Selesai</b> di kanan bawah kalau udah.</span></div>`;
           }
         },
-        onResult: (heard, audioUrl) => {
-          $('ytShadowResult').innerHTML = renderGaugeHtml(target, heard, audioUrl, { startT, endT });
+        onResult: (heard, audioUrl, meta) => {
+          $('ytShadowResult').innerHTML = renderGaugeHtml(target, heard, audioUrl, { startT, endT }, meta);
           $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       });
@@ -1860,9 +1957,9 @@
             }
             if (recOn) $('spkOut').innerHTML = '<span class="muted">🔴 Merekam... klik <b>⏹ Selesai</b> kalau udah.</span>';
           },
-          onLive: (txt) => { $('spkOut').innerHTML = `<span class="muted">🔴 Merekam: <em>"${esc(txt)}"</em></span>`; },
-          onResult: (heard, audioUrl) => {
-            $('spkOut').innerHTML = renderGaugeHtml(w.speak || w.word, heard, audioUrl);
+          onLive: (txt, vol) => { $('spkOut').innerHTML = `<span class="muted">🔴 Mic aktif <code style="color:#ff851b;">${renderVolBars(vol)}</code> ${txt ? `<em>"${esc(txt)}"</em>` : ''}</span>`; },
+          onResult: (heard, audioUrl, meta) => {
+            $('spkOut').innerHTML = renderGaugeHtml(w.speak || w.word, heard, audioUrl, null, meta);
           }
         });
       };
