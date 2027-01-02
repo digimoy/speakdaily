@@ -6,6 +6,12 @@ window.RIZA_VIDEO = {
   level: 'Menengah',
   duration: '12:09',
   speakTag: true,
+  chapters: [
+    { label: 'Ch 1', title: 'Awal 20-an & Solo Trip', start: 0, end: 182 },
+    { label: 'Ch 2', title: 'Perfeksionisme & Risiko', start: 182, end: 368 },
+    { label: 'Ch 3', title: 'Intuisi & Keseimbangan', start: 368, end: 552 },
+    { label: 'Ch 4', title: 'Menutup Usia 20-an', start: 552, end: 730 }
+  ],
   transcript: [
     { t: 1, en: 'There\'s few other decades that could compete with the complexity, intensity, and nostalgia that is your 20s. It\'s where people are trying', id: 'Jarang ada dekade lain yang bisa menandingi kerumitan, intensitas, dan nostalgia usia 20-an. Di sinilah orang-orang berusaha' },
     { t: 9, en: 'to figure themselves out. Who they are or who they want to become. Wow, it looks good. We\'re not done yet, but it looks good.', id: 'mencari jati diri. Siapa mereka atau ingin jadi seperti apa. Wah, kelihatannya bagus. Kita belum selesai, tapi udah bagus.' },
