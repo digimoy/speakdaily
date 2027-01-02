@@ -1142,11 +1142,14 @@
 
     function mountYt() {
       if (!document.getElementById('ytPlayerMount')) return;
+      const pVars = { rel: 0, modestbranding: 1, cc_load_policy: 1, playsinline: 1, origin: window.location.origin };
+      if (typeof vid.clipStart === 'number') pVars.start = vid.clipStart;
+      if (typeof vid.clipEnd === 'number') pVars.end = vid.clipEnd;
       activeYtPlayer = new window.YT.Player('ytPlayerMount', {
         width: '100%',
         height: '100%',
         videoId: vid.ytId,
-        playerVars: { rel: 0, modestbranding: 1, cc_load_policy: 1, playsinline: 1, origin: window.location.origin },
+        playerVars: pVars,
         events: {
           onStateChange: (e) => {
             isYtPlaying = e.data === window.YT.PlayerState.PLAYING;
@@ -1167,7 +1170,7 @@
         const nextLine = lines[matched + 1];
         const endT = (nextLine && typeof nextLine.t === 'number' && nextLine.t > startT)
           ? nextLine.t
-          : startT + Math.max(3, words.length * 0.42);
+          : (typeof vid.clipEnd === 'number' && vid.clipEnd > startT ? vid.clipEnd : startT + Math.max(3, words.length * 0.42));
         const progress = Math.max(0, Math.min(0.999, (now - startT) / Math.max(0.5, endT - startT)));
         const nextWordIdx = Math.floor(progress * words.length);
 
