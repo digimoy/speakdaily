@@ -1318,6 +1318,7 @@
     let slowMode = false;
     let isYtPlaying = false;
     let chapterPausedEnd = false;
+    let shadowHtml = '';
 
     const chapterBarHtml = chapters.length
       ? `<div class="chapter-strip" id="chapterStrip"></div>`
@@ -1332,7 +1333,6 @@
       </button>
       <p class="muted" style="margin:0 0 10px; font-size:12px;">💡 Putar video YouTube di atas—highlight oranye jalan <b>per kata</b>! Ketuk kata untuk arti, atau pencet <b>🎙️ Shadow</b> untuk rekam &amp; koreksi suaramu.</p>
       <div class="transcript-list" id="ytTranscriptList"></div>
-      <div id="ytShadowResult"></div>
       <div class="video-control-bar">
         <button class="vc-btn" id="vcSpeedBtn" type="button"><span>⏱️</span><span id="vcSpeedLabel">1.0x</span></button>
         <button class="vc-btn active" id="vcSubBtn" type="button"><span>💬</span><span>Subtitle</span></button>
@@ -1361,7 +1361,7 @@
           activeIdx = 0;
           activeWordIdx = 0;
           chapterPausedEnd = false;
-          $('ytShadowResult').innerHTML = '';
+          shadowHtml = '';
           $('extractVocabLabel').textContent = `📚 Pilih Kosakata dari ${chapters[chapterIdx].label} (${lines.length} baris) → Paket Harian`;
           renderChapters();
           renderTranscript();
@@ -1405,6 +1405,7 @@
             </div>
             <button class="bookmark-circle ${isSaved ? 'saved' : ''}" id="saveLineBtn" type="button" title="Simpan kalimat">🔖</button>
           </div>
+          <div id="ytShadowResult">${shadowHtml}</div>
         `;
       }).join('');
 
@@ -1417,7 +1418,7 @@
           activeIdx = Number(el.dataset.line);
           activeWordIdx = 0;
           chapterPausedEnd = false;
-          $('ytShadowResult').innerHTML = '';
+          shadowHtml = '';
           if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
             activeYtPlayer.seekTo(lines[activeIdx].t, true);
             activeYtPlayer.playVideo();
@@ -1537,7 +1538,7 @@
     $('vcPrevBtn').onclick = () => {
       activeIdx = (activeIdx - 1 + lines.length) % lines.length;
       activeWordIdx = 0;
-      $('ytShadowResult').innerHTML = '';
+      shadowHtml = '';
       if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
         activeYtPlayer.seekTo(lines[activeIdx].t, true);
       }
@@ -1546,7 +1547,7 @@
     $('vcNextBtn').onclick = () => {
       activeIdx = (activeIdx + 1) % lines.length;
       activeWordIdx = 0;
-      $('ytShadowResult').innerHTML = '';
+      shadowHtml = '';
       if (activeYtPlayer && activeYtPlayer.seekTo && typeof lines[activeIdx].t === 'number') {
         activeYtPlayer.seekTo(lines[activeIdx].t, true);
       }
@@ -1576,18 +1577,17 @@
             $('vcShadowBtn').classList.toggle('active', recOn);
           }
           if (recOn) {
-            $('ytShadowResult').innerHTML = '<div class="dark-card" style="padding:12px; font-size:12.5px;">🔴 <strong>Mic nyala — santai aja ngomongnya!</strong><br/><span class="muted">Pencet <b>⏹ Selesai</b> di kanan bawah kalau udah selesai bicara.</span></div>';
-            $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            shadowHtml = '<div class="dark-card" style="padding:12px; font-size:12.5px; margin-bottom:6px;">🔴 <strong>Mic nyala — santai aja ngomongnya!</strong><br/><span class="muted">Pencet <b>⏹ Selesai</b> di kanan bawah kalau udah selesai bicara.</span></div>';
+            if ($('ytShadowResult')) $('ytShadowResult').innerHTML = shadowHtml;
           }
         },
         onLive: (txt, vol) => {
-          if ($('ytShadowResult')) {
-            $('ytShadowResult').innerHTML = `<div class="dark-card" style="padding:12px; font-size:12.5px;">🔴 <strong>Mic aktif</strong> <code style="color:#ff851b;">${renderVolBars(vol)}</code> ${txt ? `<em>"${esc(txt)}"</em>` : '<span class="muted">(suara masuk...)</span>'}<br/><span class="muted">Pencet <b>⏹ Selesai</b> di kanan bawah kalau udah.</span></div>`;
-          }
+          shadowHtml = `<div class="dark-card" style="padding:12px; font-size:12.5px; margin-bottom:6px;">🔴 <strong>Mic aktif</strong> <code style="color:#ff851b;">${renderVolBars(vol)}</code> ${txt ? `<em>"${esc(txt)}"</em>` : '<span class="muted">(suara masuk...)</span>'}<br/><span class="muted">Pencet <b>⏹ Selesai</b> di kanan bawah kalau udah.</span></div>`;
+          if ($('ytShadowResult')) $('ytShadowResult').innerHTML = shadowHtml;
         },
         onResult: (heard, audioUrl, meta) => {
-          $('ytShadowResult').innerHTML = renderGaugeHtml(target, heard, audioUrl, { startT, endT }, meta);
-          $('ytShadowResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          shadowHtml = renderGaugeHtml(target, heard, audioUrl, { startT, endT }, meta);
+          if ($('ytShadowResult')) $('ytShadowResult').innerHTML = shadowHtml;
         }
       });
     };
